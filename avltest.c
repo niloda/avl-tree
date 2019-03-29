@@ -1,37 +1,48 @@
-/*
- * avltest.c 
- * From http://www.martinbroadhurst.com/avl-tree-in-c.html
- *
- */
-
-#define TEST_AVLTREE_PRINT
-
 #include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
 #include <string.h>
- 
-#include <avltree.h>
 
-static int avl_for_each (void* value, void* arg)
+#include "avltree.h"
+
+#define N (1024)
+#define MULTIPLIER (97)
+
+typedef struct TestNode
+{
+	AvlNode node;
+	char*   string;
+} TestNode;
+
+static int __for_each(const AvlNode* node, void* arg)
 {
   arg = arg;
-  puts (value);
+  puts ((((TestNode*)node)->string));
+//  puts (node->data);
   return arg ? *(int*)(arg) : 0;
 }
 
-static int avl_print (void* value, void* arg)
+static int __print (const AvlNode* node, void* arg)
 {
   arg = arg;
-  puts (value);
+  puts ((((TestNode*)node)->string));
+//  puts (node->data);
   return arg ? *(int*)(arg) : 0;
 }
- 
-int main(void)
+
+static int __compare (const AvlNode* node, const void* key)
 {
-    avltree * tree;
-    char * result;
-    unsigned int e;
-    size_t count;
-//    char * elements[] = {"orange", "apple", "pear", "grapefruit", "cherry", "plum"};
+  return strcmp ( (((TestNode*)node)->string), key);
+//  return strcmp ( node->data, key);
+}
+
+int
+main(int argc, char **argv)
+{
+    AvlTree tree = AVL_EMPTY;
+    AvlNode* result;
+    int i, e;
+
     char * elements[] = {
        "Gainesville", "Garden Grove", "Garland", "Gastonia", "Gilbert",
        "Glendale", "Grand Prairie", "Grand Rapids", "Grayslake", "Green Bay",
@@ -117,157 +128,107 @@ int main(void)
     };
 
     const unsigned int n = sizeof(elements) / sizeof(const char*);
- 
-    tree = avltree_create((avl_compare)strcmp, malloc, free);
-    printf("avltree_for_add:\n"); 
+
+    printf("avlInsert:\n");
     for (e = 0; e < n; e++) {
-        printf("Add: %s\n", elements[e]); 
-        avltree_add(tree, elements[e]);
+    	TestNode* node = malloc(sizeof(TestNode));
+    	memset (node, 0, sizeof(*node));
+        printf("Add: %s\n", elements[e]);
+    	node->string = elements[e];
+    	avlInsert(&tree, (AvlNode*)node, elements[e], __compare);
     }
 
-    printf("\navltree_for_each:\n"); 
-    avltree_for_each(tree, avl_for_each, NULL);
-    printf("\navltree_find:\n"); 
+    avlTreeSanityCheck(tree);
+
+    avlPrint (tree, __print, NULL);
+    printf("height %d\n", avlTreeHeightGet(tree));
+
+    printf("\navltree_walk (pre):\n");
+    avlTreeWalk(tree, __print, NULL, NULL, NULL);
+
+    printf("\navltree_walk (in):\n");
+    avlTreeWalk(tree, NULL, __print, NULL, NULL);
+
+    printf("\navltree_walk (post):\n");
+    avlTreeWalk(tree, NULL, NULL, __print, NULL);
+
+    printf("\navlNextGet:\n");
     for (e = 0; e < n; e++) {
-        result = avltree_find(tree, elements[e]);
+        result = avlNextGet(tree, elements[e], __compare);
         if (result) {
-            printf("Found: %s\n", result); 
-        }
-        else {
-            printf("Couldn't find %s\n", elements[e]);
-        }
-    }
-
-    printf("\navltree_walk (pre):\n"); 
-    avltree_walk(tree, avl_print, NULL, NULL, NULL);
-
-    printf("\navltree_walk (in):\n"); 
-    avltree_walk(tree, NULL, avl_print, NULL, NULL);
-
-    printf("\navltree_walk (post):\n"); 
-    avltree_walk(tree, NULL, NULL, avl_print, NULL);
-
-    {
-        int rc = 1;
-        printf("\navltree_walk (pre):\n");
-        avltree_walk(tree, avl_print, NULL, NULL, &rc);
-    
-        printf("\navltree_walk (in):\n");
-        avltree_walk(tree, NULL, avl_print, NULL, &rc);
-    
-        printf("\navltree_walk (post):\n");
-        avltree_walk(tree, NULL, NULL, avl_print, &rc);
-    }
-
-    printf("\navltree_next:\n"); 
-    result = avltree_next(tree, elements[0]);
-    for (e = 0; e < n; e++) {
-        result = avltree_next(tree, elements[e]);
-        if (result) {
-            printf("Next of %s: %s\n", elements[e], result);
+            printf("Next of %s: %s\n", elements[e], ((TestNode*)result)->string);
         }
         else {
             printf("Couldn't find next of %s\n", elements[e]);
         }
     }
 
-    printf("\navltree_prev:\n"); 
+    printf("\navlPrevGet:\n");
     for (e = 0; e < n; e++) {
-        result = avltree_prev(tree, elements[e]);
+        result = avlPrevGet(tree, elements[e], __compare);
         if (result) {
-            printf("Prev of %s: %s\n", elements[e], result);
+            printf("Prev of %s: %s\n", elements[e], ((TestNode*)result)->string);
         }
         else {
             printf("Couldn't find prev of %s\n", elements[e]);
         }
     }
 
-    printf("\navltree_print:\n"); 
-    avltree_print(tree, avl_print, NULL);
-
-    printf("\navltree_get_count:\n"); 
-    count = avltree_get_count(tree);
-    printf("Node number: %d\n", (int)count);
-
-    printf("\navltree_min:\n");
-    result = avltree_min(tree);
+    printf("\navlFirstGet:\n");
+    result = avlFirstGet(tree);
     if (result) {
-        printf("Min: %s\n", result);
+        printf("  First: %s\n", ((TestNode*)result)->string);
     }
     else {
         printf("Couldn't find min\n");
     }
 
-    printf("\navltree_max:\n");
-    result = avltree_max(tree);
+    printf("\navlLastGet:\n");
+    result = avlLastGet(tree);
     if (result) {
-        printf("Max: %s\n", result);
+        printf("Max: %s\n", ((TestNode*)result)->string);
     }
     else {
         printf("Couldn't find max\n");
     }
 
-    printf("\navltree_remove:\n"); 
+    printf("\navlSearch:\n");
     for (e = 0; e < n; e++) {
-        result = avltree_remove(tree, elements[e]);
+        result = avlSearch(tree, elements[e], __compare);
         if (result) {
-            printf("Removed: %s\n", result);
+            printf("Found: %s\n", ((TestNode*)result)->string);
         }
         else {
-            printf("Couldn't remove %s\n", elements[e]);
+            printf("Couldn't find %s\n", elements[e]);
         }
     }
-
-    avltree_delete(tree);
-
-    /* Test free data */
-    {
-#define NUM_OF_ELEMENTS 31
-    	int numbers [NUM_OF_ELEMENTS];
-
-    	char* strings[NUM_OF_ELEMENTS];
-
-    	/* Create random sequence */
-    	for (e=0; e < NUM_OF_ELEMENTS; e++)
-    		numbers[e] = e;
-
-    	for (e=0; e < NUM_OF_ELEMENTS; e++) {
-    		strings[e] = malloc(16);
-    	}
-
-    	for (e=0; e < NUM_OF_ELEMENTS-1; e++) {
-    		int idx = (rand() % (NUM_OF_ELEMENTS-1-e));
-    	    sprintf(strings[e], "%d", numbers[idx]);
-    	    numbers[idx] = numbers[NUM_OF_ELEMENTS-1-e];
-    	}
-    	sprintf(strings[e], "%d", numbers[0]);
-
-    	/* Create Tree */
-    	tree = avltree_create((avl_compare)strcmp, malloc, free);
-
-    	printf("avltree_for_add:\n");
-    	for (e = 0; e < NUM_OF_ELEMENTS; e++) {
-    		printf("Add: %s\n", strings[e]);
-    		avltree_add(tree, strings[e]);
-        	avltree_print(tree, avl_print, NULL);
-    	}
-
-    	printf("\navltree_get_count:\n");
-    	count = avltree_get_count(tree);
-    	printf("Node number: %d\n", (int)count);
-
-    	printf("\navltree_print:\n");
-    	avltree_print(tree, avl_print, NULL);
-
-    	printf("\navltree_remove:\n");
-    	for (e = 0; e < NUM_OF_ELEMENTS; e++) {
-    		result = avltree_remove(tree, strings[e]);
-            printf("Removed: %s\n", result);
-            free (result);
-        	avltree_print(tree, avl_print, NULL);
-    	}
-        avltree_delete(tree);
+    result = avlSearch(tree, "NotToBeFound", __compare);
+    if (result) {
+        printf("Found: %s\n", ((TestNode*)result)->string);
     }
+    else {
+        printf("Couldn't find %s\n", "NotToBeFound");
+    }
+
+	printf("\navlDelete:\n");
+	for (e = 0; e < n; e++) {
+		result = avlDelete(&tree, elements[e], __compare);
+        printf("Removed: %s\n", ((TestNode*)result)->string);
+        free (result);
+//        avlPrint(tree, __print, NULL);
+	}
+
+	avlTreeSanityCheck(tree);
+
+#if 0
+    for(i = 0; i < N-1; i++) {
+        avlDeleteMin(&t);
+    }
+
+    avlSanityCheck(tree);
+    avlDestroy(t);
+#endif
 
     return 0;
 }
+

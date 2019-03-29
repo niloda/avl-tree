@@ -1,4 +1,3 @@
 #!/bin/bash
-
-gcc -I. -g -DIMPROVED_HEIGHT avltree.c avltest.c -o avltest
+gcc -g -I. avltree.c avltest.c -o avltest
 

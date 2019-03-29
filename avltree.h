@@ -1,7 +1,5 @@
 /*
- * avltree.h 
- * From http://www.martinbroadhurst.com/avl-tree-in-c.html
- *
+ * avltree.h
  */
 
 #ifdef __cplusplus
@@ -10,66 +8,73 @@ extern "C" {
 
 #ifndef AVLTREE_H
 #define AVLTREE_H
- 
-#include <stdlib.h>
- 
-typedef struct avlnode avlnode;
- 
-struct avlnode
-{
-    avlnode * left;
-    avlnode * right;
-    avlnode * parent;
-#ifdef IMPROVED_HEIGHT
-    unsigned int height;
-#else
-    unsigned int leftheight;
-    unsigned int rightheight;
-#endif
-    void * data;
-};
- 
-typedef int (*avl_compare)(const void*, const void*);
-typedef int (*avl_callback)(void*, void*);
-typedef void* (*avl_alloc)(size_t);
-typedef void (*avl_free)(void*);
- 
-struct avltree {
-    avlnode * root;
-    avl_compare compare;
-    avl_alloc alloc;
-    avl_free free;
-    size_t count;
-};
- 
-typedef struct avltree avltree;
- 
-struct avlsearchresult
-{
-    avlnode *node;
-    avlnode *parent;
-};
 
-typedef struct avlsearchresult avlsearchresult;
+/* implementation of an AVL tree with explicit heights */
+
+typedef struct avlNode *AvlTree;
+
+/* empty avl tree is just a null pointer */
+
+#define AVL_EMPTY (0)
+
+/* implementation of an AVL tree with explicit heights */
+typedef struct avlNode {
+    struct avlNode *child[2];    /* left and right */
+    int height;
+} AvlNode;
+
+#define LEFT_CHILD  0
+#define RIGHT_CHILD 1
+
+typedef int (*avlCompare)(const AvlNode*, const void*);
+typedef int (*avlCallback)(const AvlNode*, void*);
  
-avltree * avltree_create(avl_compare compare, avl_alloc alloc, avl_free free);
-void avltree_delete(avltree * const tree);
-int avltree_for_each(const const avltree * tree, avl_callback action, void* arg);
-int avltree_walk(const const avltree * tree, avl_callback pre, avl_callback in, avl_callback post, void* arg);
-void* avltree_next(const avltree * const tree, const void* data);
-void* avltree_prev(const avltree * const tree, const void* data);
-void* avltree_max (const avltree * const tree);
-void* avltree_min (const avltree * const tree);
-void* avltree_add(avltree * const tree, void* data);
-void* avltree_find(const avltree * const tree, const void* data);
-void* avltree_remove(avltree * const tree, const void* data);
-void avltree_empty(avltree * const tree);
-size_t avltree_get_count(const avltree * const tree);
-void avltree_print(const avltree * const tree, avl_callback print, void* arg);
- 
+/* return the height of a tree */
+int avlTreeHeightGet(const AvlTree tree);
+
+/* return  pointer to the node whose key matches <key>, NULL otherwise */
+AvlNode* avlSearch(AvlTree tree, void* key, avlCompare compare);
+
+/* Return a pointer to the node with lowest key */
+/* (according to the avlCompare callback) */
+AvlNode* avlFirstGet (const AvlTree tree);
+
+/* Return a pointer to the node with highest key */
+/* (according to the avlCompare callback) */
+AvlNode* avlLastGet (const AvlTree tree);
+
+/* Return a successor in tree ordering */
+AvlNode* avlNextGet(const AvlTree tree, const void * key, avlCompare compare);
+
+/* Return a predecessor in tree ordering */
+AvlNode* avlPrevGet(const AvlTree tree, const void * key, avlCompare compare);
+
+/* Walk the tree and call pre-order, in-order and post-order */
+/* callbacks accordingly */
+/* The walk stops when the callback return a non-zero value  */
+int avlTreeWalk(const AvlTree tree, avlCallback pre,
+                                    avlCallback in,
+                                    avlCallback post,
+                                    void* arg);
+
+/* insert a new element into a tree */
+/* note *tree is actual tree */
+void avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare);
+
+/* run sanity checks on tree (for debugging) */
+/* assert will fail if heights are wrong */
+void avlTreeSanityCheck(const AvlTree tree);
+
+/* delete the node with key*/
+AvlNode*
+avlDelete(AvlTree *tree, void* key, avlCompare compare);
+
+/* graphical print of all tree nodes in order */
+void
+avlPrint(const AvlTree tree, avlCallback print, void* arg);
+
 #endif /* AVLTREE_H */
 
 #ifdef __cplusplus
 }
 #endif
-

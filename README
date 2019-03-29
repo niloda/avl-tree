@@ -1,13 +1,8 @@
-from : http://www.martinbroadhurst.com/avl-tree-in-c.html
 
-TODO:  - replace leftheight and rightheight with height and use
-         left->heigh and right->height [DONE: -DIMPROVED_HEIGHT]
-       - user function to alloc and free memory [DONE] 
-       - functions to get min and max key [DONE] 
+TODO:  - functions to get min and max key [DONE] 
        - functions to graph print [DONE] 
-       - used of assert (debug only)
        - print of called function name (debug only)
-       - avltree_empty does not free user data !!!!
 
 see also: https://rosettacode.org/wiki/AVL_tree/C
+          http://www.martinbroadhurst.com/avl-tree-in-c.html
 
