@@ -316,13 +316,16 @@ avlRebalance(AvlTree *tree)
 }
 
 /* insert into tree */
-/* this may replace root, which is why we pass
- * in a AvlTree * */
-void
+/* this may replace root, which is why we pass */
+/* in a AvlTree */
+/* return non-zero on error */
+int
 avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare)
 {
+    int rc = 0;
+
     if ((tree == AVL_EMPTY) || !node || !key || !compare)
-        return;
+        return -1;
 
     /* insertion procedure */
     if(*tree == AVL_EMPTY) {
@@ -330,19 +333,23 @@ avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare)
         node->child[RIGHT_CHILD] = AVL_EMPTY;
         node->height = 1;
         (*tree) = node;
-        return;
+        return rc;
     }
     else {
-        int rc = compare ((*tree), key);
+        rc = compare ((*tree), key);
         if(!rc) {
-            return;  // error
+            return -1;  // error
         } else if (rc < 0){
-            avlInsert(&(*tree)->child[RIGHT_CHILD], node, key, compare);
+            rc = avlInsert(&(*tree)->child[RIGHT_CHILD], node, key, compare);
         } else {
-            avlInsert(&(*tree)->child[LEFT_CHILD], node, key, compare);
+            rc = avlInsert(&(*tree)->child[LEFT_CHILD], node, key, compare);
         }
-        avlRebalance(tree);
+
+        if (!rc)
+            avlRebalance(tree);
     }
+
+    return rc;
 }
 
 #if 0

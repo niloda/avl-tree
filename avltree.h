@@ -59,7 +59,8 @@ int avlTreeWalk(const AvlTree tree, avlCallback pre,
 
 /* insert a new element into a tree */
 /* note *tree is actual tree */
-void avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare);
+/* return non-zero on error*/
+int avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare);
 
 /* run sanity checks on tree (for debugging) */
 /* assert will fail if heights are wrong */
