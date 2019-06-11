@@ -194,7 +194,7 @@ int avlTreeWalk(const AvlTree tree, avlCallback pre,
 {
     int rc = 0;
 
-    if (tree != AVL_EMPTY)
+    if (tree == AVL_EMPTY)
         return 1;
 
     /* call pre-order routine */
