@@ -163,6 +163,15 @@ main(int argc, char **argv)
         }
     }
 
+    printf("\navlNextGet:\n");
+    result = avlNextGet(tree, "", __compare);
+    if (result) {
+        printf("Next of \"\": %s\n", ((TestNode*)result)->string);
+    }
+    else {
+        printf("Couldn't find next of %s\n", elements[e]);
+    }
+
     printf("\navlPrevGet:\n");
     for (e = 0; e < n; e++) {
         result = avlPrevGet(tree, elements[e], __compare);
