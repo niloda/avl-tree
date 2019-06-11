@@ -3,6 +3,7 @@ CFLAGS=-g3
 LIBTOOL=ar
 
 LIB=libavl.a
+LIB_OBJS=avltree.o
 OBJS=avltest.o avltree.o
 
 all: avltest
@@ -13,7 +14,7 @@ test: all
 lib: $(LIB)
 
 $(LIB): all
-	$(LIBTOOL) cr $@ $(OBJS)
+	$(LIBTOOL) cr $@ $(LIB_OBJS)
 	ranlib $@
 
 avltest: $(OBJS)
