@@ -19,12 +19,10 @@ typedef struct avlNode *AvlTree;
 
 /* implementation of an AVL tree with explicit heights */
 typedef struct avlNode {
-    struct avlNode *child[2];    /* left and right */
+    struct avlNode *left;
+    struct avlNode *right;
     int height;
 } AvlNode;
-
-#define LEFT_CHILD  0
-#define RIGHT_CHILD 1
 
 typedef int (*avlCompare)(const AvlNode*, const void*);
 typedef int (*avlCallback)(const AvlNode*, void*);

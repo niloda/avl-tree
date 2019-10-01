@@ -219,15 +219,15 @@ main(int argc, char **argv)
         printf("Couldn't find %s\n", "NotToBeFound");
     }
 
-	printf("\navlDelete:\n");
-	for (e = 0; e < n; e++) {
-		result = avlDelete(&tree, elements[e], __compare);
+    printf("\navlDelete:\n");
+    for (e = 0; e < n; e++) {
+        result = avlDelete(&tree, elements[e], __compare);
         printf("Removed: %s\n", ((TestNode*)result)->string);
         free (result);
-//        avlPrint(tree, __print, NULL);
-	}
+//      avlPrint(tree, __print, NULL);
+    }
 
-	avlTreeSanityCheck(tree);
+    avlTreeSanityCheck(tree);
 
 #if 0
     for(i = 0; i < N-1; i++) {

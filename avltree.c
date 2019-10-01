@@ -93,9 +93,9 @@ avlSearch(const AvlTree tree, void* key, avlCompare compare)
         if(!rc) {
             return pNode;
         } else if (rc < 0){
-            pNode = pNode->child[RIGHT_CHILD];
+            pNode = pNode->right;
         } else {
-            pNode = pNode->child[LEFT_CHILD];
+            pNode = pNode->left;
         }
     }
 
@@ -113,9 +113,9 @@ AvlNode* avlFirstGet (const AvlTree tree)
 
     pNode = tree;
 
-    while (pNode->child[LEFT_CHILD] != NULL)
+    while (pNode->left != NULL)
     {
-        pNode = pNode->child[LEFT_CHILD];
+        pNode = pNode->left;
     }
 
     return (pNode);
@@ -132,9 +132,9 @@ AvlNode* avlLastGet (const AvlTree tree)
 
     pNode = tree;
 
-    while (pNode->child[RIGHT_CHILD] != NULL)
+    while (pNode->right != NULL)
     {
-        pNode = pNode->child[RIGHT_CHILD];
+        pNode = pNode->right;
     }
 
     return (pNode);
@@ -153,10 +153,10 @@ AvlNode* avlNextGet(const AvlTree tree, const void * key, avlCompare compare)
 
     while (NULL != pNode) {
         if (compare (pNode, key) <= 0)
-            pNode = pNode->child[RIGHT_CHILD];
+            pNode = pNode->right;
         else {
             pNext = pNode;
-            pNode = pNode->child[LEFT_CHILD];
+            pNode = pNode->left;
         }
     }
     return pNext;
@@ -175,10 +175,10 @@ AvlNode* avlPrevGet(const AvlTree tree, const void * key, avlCompare compare)
 
     while (NULL != pNode) {
         if (compare (pNode, key) >= 0)
-            pNode = pNode->child[LEFT_CHILD];
+            pNode = pNode->left;
          else {
             pPrev = pNode;
-            pNode = pNode->child[RIGHT_CHILD];
+            pNode = pNode->right;
         }
     }
     return pPrev;
@@ -203,8 +203,8 @@ int avlTreeWalk(const AvlTree tree, avlCallback pre,
          return rc;
 
     /* walk left side */
-    if (tree->child[LEFT_CHILD] != NULL) {
-       if ((rc = avlTreeWalk(tree->child[LEFT_CHILD], pre, in, post, arg)))
+    if (tree->left != NULL) {
+       if ((rc = avlTreeWalk(tree->left, pre, in, post, arg)))
          return rc;
     }
 
@@ -214,8 +214,8 @@ int avlTreeWalk(const AvlTree tree, avlCallback pre,
          return rc;
 
     /* walk right side */
-    if (tree->child[RIGHT_CHILD] != NULL) {
-       if ((rc = avlTreeWalk(tree->child[RIGHT_CHILD], pre, in, post, arg)))
+    if (tree->right != NULL) {
+       if ((rc = avlTreeWalk(tree->right, pre, in, post, arg)))
          return rc;
     }
 
@@ -231,14 +231,10 @@ int avlTreeWalk(const AvlTree tree, avlCallback pre,
 void
 avlTreeSanityCheck(const AvlTree root)
 {
-    int i;
-
     if(root != AVL_EMPTY) {
-        for(i = 0; i < 2; i++) {
-            avlTreeSanityCheck(root->child[i]);
-        }
-
-        assert(root->height == 1 + Max(avlTreeHeightGet(root->child[LEFT_CHILD]), avlTreeHeightGet(root->child[RIGHT_CHILD])));
+        avlTreeSanityCheck(root->left);
+        avlTreeSanityCheck(root->right);
+        assert(root->height == 1 + Max(avlTreeHeightGet(root->left), avlTreeHeightGet(root->right)));
     }
 }
 
@@ -248,7 +244,7 @@ avlFixHeight(AvlTree tree)
 {
     assert(tree != AVL_EMPTY);
 
-    tree->height = 1 + Max(avlTreeHeightGet(tree->child[LEFT_CHILD]), avlTreeHeightGet(tree->child[RIGHT_CHILD]));
+    tree->height = 1 + Max(avlTreeHeightGet(tree->left), avlTreeHeightGet(tree->right));
 }
 
 /* rotate child[d] to root */
@@ -264,23 +260,23 @@ avlFixHeight(AvlTree tree)
  */
 
 static void
-avlRotateRigh(AvlTree *root)
+avlRotateRight(AvlTree *root)
 {
     AvlTree oldRoot;
     AvlTree newRoot;
     AvlTree oldMiddle;
 
     oldRoot = *root;
-    newRoot = oldRoot->child[LEFT_CHILD];
-    oldMiddle = newRoot->child[RIGHT_CHILD];
+    newRoot = oldRoot->left;
+    oldMiddle = newRoot->right;
 
-    oldRoot->child[LEFT_CHILD] = oldMiddle;
-    newRoot->child[RIGHT_CHILD] = oldRoot;
+    oldRoot->left = oldMiddle;
+    newRoot->right = oldRoot;
     *root = newRoot;
 
     /* update heights */
-    avlFixHeight((*root)->child[RIGHT_CHILD]);   /* old root */
-    avlFixHeight(*root);                /* new root */
+    avlFixHeight((*root)->right);   /* old root */
+    avlFixHeight(*root);            /* new root */
 }
 
 static void
@@ -291,16 +287,16 @@ avlRotateLeft(AvlTree *root)
     AvlTree oldMiddle;
 
     oldRoot = *root;
-    newRoot = oldRoot->child[RIGHT_CHILD];
-    oldMiddle = newRoot->child[LEFT_CHILD];
+    newRoot = oldRoot->right;
+    oldMiddle = newRoot->left;
 
-    oldRoot->child[RIGHT_CHILD] = oldMiddle;
-    newRoot->child[LEFT_CHILD] = oldRoot;
+    oldRoot->right = oldMiddle;
+    newRoot->left = oldRoot;
     *root = newRoot;
 
     /* update heights */
-    avlFixHeight((*root)->child[LEFT_CHILD]);   /* old root */
-    avlFixHeight(*root);                /* new root */
+    avlFixHeight((*root)->left);   /* old root */
+    avlFixHeight(*root);           /* new root */
 }
 
 
@@ -310,37 +306,36 @@ static void
 avlRebalance(AvlTree *tree)
 {
     if(*tree != AVL_EMPTY) {
-        if(avlTreeHeightGet((*tree)->child[LEFT_CHILD]) > avlTreeHeightGet((*tree)->child[RIGHT_CHILD]) + 1) {
+        if(avlTreeHeightGet((*tree)->left) > avlTreeHeightGet((*tree)->right) + 1) {
              /* imbalanced! */
              /* how to fix it? */
              /* need to look for taller grandchild of child[d] */
-             if(avlTreeHeightGet((*tree)->child[LEFT_CHILD]->child[LEFT_CHILD]) >
-                avlTreeHeightGet((*tree)->child[LEFT_CHILD]->child[RIGHT_CHILD])) {
+             if(avlTreeHeightGet((*tree)->left->left) >
+                avlTreeHeightGet((*tree)->left->right)) {
                  /* same direction grandchild wins, do single rotation */
-                 avlRotateRigh(tree);
+                 avlRotateRight(tree);
              } else {
                  /* opposite direction grandchild moves up, do double rotation */
-                 avlRotateLeft(&(*tree)->child[LEFT_CHILD]);
-                 avlRotateRigh(tree);
+                 avlRotateLeft(&(*tree)->left);
+                 avlRotateRight(tree);
              }
-        }
-        else if(avlTreeHeightGet((*tree)->child[RIGHT_CHILD]) > avlTreeHeightGet((*tree)->child[LEFT_CHILD]) + 1) {
+        } else if(avlTreeHeightGet((*tree)->right) > avlTreeHeightGet((*tree)->left) + 1) {
             /* imbalanced! */
             /* how to fix it? */
             /* need to look for taller grandchild of child[d] */
-            if(avlTreeHeightGet((*tree)->child[RIGHT_CHILD]->child[RIGHT_CHILD]) >
-               avlTreeHeightGet((*tree)->child[RIGHT_CHILD]->child[LEFT_CHILD])) {
+            if(avlTreeHeightGet((*tree)->right->right) >
+               avlTreeHeightGet((*tree)->right->left)) {
                 /* same direction grandchild wins, do single rotation */
                 avlRotateLeft(tree);
             } else {
                 /* opposite direction grandchild moves up, do double rotation */
-                avlRotateRigh(&(*tree)->child[RIGHT_CHILD]);
+                avlRotateRight(&(*tree)->right);
                 avlRotateLeft(tree);
             }
+        } else {
+            /* update height */
+            avlFixHeight(*tree);
         }
-        else
-        /* update height */
-        avlFixHeight(*tree);
     }
 }
 
@@ -358,8 +353,8 @@ avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare)
 
     /* insertion procedure */
     if(*tree == AVL_EMPTY) {
-        node->child[LEFT_CHILD] = AVL_EMPTY;
-        node->child[RIGHT_CHILD] = AVL_EMPTY;
+        node->left = AVL_EMPTY;
+        node->right = AVL_EMPTY;
         node->height = 1;
         (*tree) = node;
         return rc;
@@ -369,9 +364,9 @@ avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare)
         if(!rc) {
             return -1;  // error
         } else if (rc < 0){
-            rc = avlInsert(&(*tree)->child[RIGHT_CHILD], node, key, compare);
+            rc = avlInsert(&(*tree)->right, node, key, compare);
         } else {
-            rc = avlInsert(&(*tree)->child[LEFT_CHILD], node, key, compare);
+            rc = avlInsert(&(*tree)->left, node, key, compare);
         }
 
         if (!rc)
@@ -387,9 +382,9 @@ void
 avlPrintKeys(AvlTree tree)
 {
     if(tree != AVL_EMPTY) {
-        avlPrintKeys(tree->child[LEFT_CHILD]);
+        avlPrintKeys(tree->left);
         printf("%d\n", tree->key);
-        avlPrintKeys(tree->child[RIGHT_CHILD]);
+        avlPrintKeys(tree->right);
     }
 }
 #endif
@@ -400,8 +395,8 @@ static AvlNode** avlFindMin(AvlTree *tree)
 
     assert((*tree) != AVL_EMPTY);
 
-    while ((*Node)->child[LEFT_CHILD]) {
-        Node = &(*Node)->child[LEFT_CHILD];
+    while ((*Node)->left) {
+        Node = &(*Node)->left;
     }
 
     return Node;
@@ -420,28 +415,28 @@ avlDelete(AvlTree *tree, void* key, avlCompare compare)
         int rc = compare ((*tree), key);
         if(!rc) {
             /* do we have a right child? */
-            if((*tree)->child[RIGHT_CHILD] != AVL_EMPTY) {
+            if((*tree)->right != AVL_EMPTY) {
                 /* Find the successor: min value in right subtree */
-                AvlNode** ppReplace = avlFindMin (&(*tree)->child[RIGHT_CHILD]);
+                AvlNode** ppReplace = avlFindMin (&(*tree)->right);
                 AvlNode* pReplace = (*ppReplace);
                 pDelete = (*tree);
 
                 /* Replace node with successor */
-                *ppReplace = pReplace->child[RIGHT_CHILD];
-                pReplace->child[RIGHT_CHILD] = (*tree)->child[RIGHT_CHILD];
-                pReplace->child[LEFT_CHILD] = (*tree)->child[LEFT_CHILD];
+                *ppReplace = pReplace->right;
+                pReplace->right = (*tree)->right;
+                pReplace->left = (*tree)->left;
                 pReplace->height = (*tree)->height;
                 *tree = pReplace;
 
             } else {
                 /* splice out root */
                 pDelete = (*tree);
-                *tree = (*tree)->child[LEFT_CHILD];
+                *tree = (*tree)->left;
             }
         } else if (rc < 0) {
-            pDelete = avlDelete(&(*tree)->child[RIGHT_CHILD], key, compare);
+            pDelete = avlDelete(&(*tree)->right, key, compare);
         } else {
-            pDelete = avlDelete(&(*tree)->child[LEFT_CHILD], key, compare);
+            pDelete = avlDelete(&(*tree)->left, key, compare);
         }
     }
 
@@ -475,7 +470,7 @@ avlPrintRecursive(AvlTree tree, avlCallback print, void* arg, trunk * prev, int 
     if (tree == AVL_EMPTY)
         return;
 
-    avlPrintRecursive (tree->child[RIGHT_CHILD], print, arg, &thisDisplay, 1);
+    avlPrintRecursive (tree->right, print, arg, &thisDisplay, 1);
 
     if (!prev)
         thisDisplay.str = "---";
@@ -494,7 +489,7 @@ avlPrintRecursive(AvlTree tree, avlCallback print, void* arg, trunk * prev, int 
     if (prev) prev->str = prev_str;
     thisDisplay.str = "   |";
 
-    avlPrintRecursive (tree->child[LEFT_CHILD], print, arg, &thisDisplay, 0);
+    avlPrintRecursive (tree->left, print, arg, &thisDisplay, 0);
     if (!prev) puts("");
 }
 
