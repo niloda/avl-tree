@@ -255,61 +255,90 @@ avlFixHeight(AvlTree tree)
 /* assumes child[d] exists */
 /* Picture:
  *
- *     y            x
- *    / \   <==>   / \
- *   x   C        A   y
- *  / \              / \
- * A   B            B   C
+ *     y     Rotate right     x
+ *    / \        --->        / \
+ *   x   C                  A   y
+ *  / \          <---          / \
+ * A   B     Rotate left      B   C
  *
  */
+
 static void
-avlRotate(AvlTree *root, int d)
+avlRotateRigh(AvlTree *root)
 {
     AvlTree oldRoot;
     AvlTree newRoot;
     AvlTree oldMiddle;
 
     oldRoot = *root;
-    newRoot = oldRoot->child[d];
-    oldMiddle = newRoot->child[!d];
+    newRoot = oldRoot->child[LEFT_CHILD];
+    oldMiddle = newRoot->child[RIGHT_CHILD];
 
-    oldRoot->child[d] = oldMiddle;
-    newRoot->child[!d] = oldRoot;
+    oldRoot->child[LEFT_CHILD] = oldMiddle;
+    newRoot->child[RIGHT_CHILD] = oldRoot;
     *root = newRoot;
 
     /* update heights */
-    avlFixHeight((*root)->child[!d]);   /* old root */
+    avlFixHeight((*root)->child[RIGHT_CHILD]);   /* old root */
     avlFixHeight(*root);                /* new root */
 }
+
+static void
+avlRotateLeft(AvlTree *root)
+{
+    AvlTree oldRoot;
+    AvlTree newRoot;
+    AvlTree oldMiddle;
+
+    oldRoot = *root;
+    newRoot = oldRoot->child[RIGHT_CHILD];
+    oldMiddle = newRoot->child[LEFT_CHILD];
+
+    oldRoot->child[RIGHT_CHILD] = oldMiddle;
+    newRoot->child[LEFT_CHILD] = oldRoot;
+    *root = newRoot;
+
+    /* update heights */
+    avlFixHeight((*root)->child[LEFT_CHILD]);   /* old root */
+    avlFixHeight(*root);                /* new root */
+}
+
 
 /* re-balance at node if necessary */
 /* also fixes height */
 static void
 avlRebalance(AvlTree *tree)
 {
-    int d;
-
     if(*tree != AVL_EMPTY) {
-        for(d = 0; d < 2; d++) {
-            /* maybe child[d] is now too tall */
-            if(avlTreeHeightGet((*tree)->child[d]) > avlTreeHeightGet((*tree)->child[!d]) + 1) {
-                /* imbalanced! */
-                /* how to fix it? */
-                /* need to look for taller grandchild of child[d] */
-                if(avlTreeHeightGet((*tree)->child[d]->child[d]) >
-                   avlTreeHeightGet((*tree)->child[d]->child[!d])) {
-                    /* same direction grandchild wins, do single rotation */
-                    avlRotate(tree, d);
-                } else {
-                    /* opposite direction grandchild moves up, do double rotation */
-                    avlRotate(&(*tree)->child[d], !d);
-                    avlRotate(tree, d);
-                }
-
-                return;   /* avlRotate called avlFixHeight */
+        if(avlTreeHeightGet((*tree)->child[LEFT_CHILD]) > avlTreeHeightGet((*tree)->child[RIGHT_CHILD]) + 1) {
+             /* imbalanced! */
+             /* how to fix it? */
+             /* need to look for taller grandchild of child[d] */
+             if(avlTreeHeightGet((*tree)->child[LEFT_CHILD]->child[LEFT_CHILD]) >
+                avlTreeHeightGet((*tree)->child[LEFT_CHILD]->child[RIGHT_CHILD])) {
+                 /* same direction grandchild wins, do single rotation */
+                 avlRotateRigh(tree);
+             } else {
+                 /* opposite direction grandchild moves up, do double rotation */
+                 avlRotateLeft(&(*tree)->child[LEFT_CHILD]);
+                 avlRotateRigh(tree);
+             }
+        }
+        else if(avlTreeHeightGet((*tree)->child[RIGHT_CHILD]) > avlTreeHeightGet((*tree)->child[LEFT_CHILD]) + 1) {
+            /* imbalanced! */
+            /* how to fix it? */
+            /* need to look for taller grandchild of child[d] */
+            if(avlTreeHeightGet((*tree)->child[RIGHT_CHILD]->child[RIGHT_CHILD]) >
+               avlTreeHeightGet((*tree)->child[RIGHT_CHILD]->child[LEFT_CHILD])) {
+                /* same direction grandchild wins, do single rotation */
+                avlRotateLeft(tree);
+            } else {
+                /* opposite direction grandchild moves up, do double rotation */
+                avlRotateRigh(&(*tree)->child[RIGHT_CHILD]);
+                avlRotateLeft(tree);
             }
         }
-                  
+        else
         /* update height */
         avlFixHeight(*tree);
     }
