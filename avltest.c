@@ -1,3 +1,21 @@
+/* avltest.c - AVL tree library */
+
+/*
+   Copyright 2020 Danilo Pala
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
@@ -5,35 +23,24 @@
 
 #include "avltree.h"
 
-#define N (1024)
-#define MULTIPLIER (97)
+#define NUM_OF_ELEMENTS 32
 
 typedef struct TestNode
 {
-	AvlNode node;
-	char*   string;
+  AvlNode node;
+  char*   string;
 } TestNode;
-
-static int __for_each(const AvlNode* node, void* arg)
-{
-  arg = arg;
-  puts ((((TestNode*)node)->string));
-//  puts (node->data);
-  return arg ? *(int*)(arg) : 0;
-}
 
 static int __print (const AvlNode* node, void* arg)
 {
   arg = arg;
   puts ((((TestNode*)node)->string));
-//  puts (node->data);
   return arg ? *(int*)(arg) : 0;
 }
 
 static int __compare (const AvlNode* node, const void* key)
 {
   return strcmp ( (((TestNode*)node)->string), key);
-//  return strcmp ( node->data, key);
 }
 
 int
@@ -41,101 +48,45 @@ main(int argc, char **argv)
 {
     AvlTree tree = AVL_EMPTY;
     AvlNode* result;
-    int i, e;
+    int e;
 
-    char * elements[] = {
-       "Gainesville", "Garden Grove", "Garland", "Gastonia", "Gilbert",
-       "Glendale", "Grand Prairie", "Grand Rapids", "Grayslake", "Green Bay",
-       "GreenBay", "Greensboro", "Greenville", "Gulfport-Biloxi",
-       "Aberdeen", "Abilene", "Akron", "Albany", "Albuquerque", "Alexandria",
-       "Allentown", "Amarillo", "Anaheim", "Anchorage", "Ann Arbor", "Antioch",
-       "Apple Valley", "Appleton", "Arlington", "Arvada", "Asheville",
-       "Athens", "Atlanta", "Atlantic City", "Augusta", "Aurora", "Austin",
-       "Bakersfield", "Baltimore", "Barnstable", "Baton Rouge", "Beaumont",
-       "Bel Air", "Bellevue", "Berkeley", "Bethlehem", "Billings",
-       "Birmingham", "Bloomington", "Boise", "Boise City", "Bonita Springs",
-       "Boston", "Boulder", "Bradenton", "Bremerton", "Bridgeport", "Brighton",
-       "Brownsville", "Bryan", "Buffalo", "Burbank", "Burlington",
-       "Dallas", "Daly City", "Danbury", "Davenport", "Davidson County",
-       "Dayton", "Daytona Beach", "Deltona", "Denton", "Denver", "Des Moines",
-       "Detroit", "Downey", "Duluth", "Durham",
-       "Fayetteville", "Fitchburg", "Flint", "Fontana", "Fort Collins",
-       "Fort Lauderdale", "Fort Smith", "Fort Walton Beach", "Fort Wayne",
-       "Fort Worth", "Frederick", "Fremont", "Fresno", "Fullerton",
-       "Hagerstown", "Hampton", "Harlingen", "Harrisburg", "Hartford",
-       "Havre de Grace", "Hayward", "Hemet", "Henderson", "Hesperia",
-       "Hialeah", "Hickory", "High Point", "Hollywood", "Honolulu", "Houma",
-       "Houston", "Howell", "Huntington", "Huntington Beach", "Huntsville",
-       "Independence", "Indianapolis", "Inglewood", "Irvine", "Irving",
-       "Jackson", "Jacksonville", "Jefferson", "Jersey City", "Johnson City",
-       "Joliet",
-       "Kailua", "Kalamazoo", "Kaneohe", "Kansas City", "Kennewick", "Kenosha",
-       "Killeen", "Kissimmee", "Knoxville",
-       "Lacey", "Lafayette", "Lake Charles", "Lakeland", "Lakewood",
-       "Lancaster", "Lansing", "Laredo", "Las Cruces", "Las Vegas", "Layton",
-       "Leominster", "Lewisville", "Lexington", "Lincoln", "Little Rock",
-       "Long Beach", "Lorain", "Los Angeles", "Louisville", "Lowell", "Lubbock",
-       "Racine", "Raleigh", "Rancho Cucamonga", "Reading", "Redding", "Reno",
-       "Richland", "Richmond", "Richmond County", "Riverside", "Roanoke",
-       "Rochester", "Rockford", "Roseville", "Round Lake Beach",
-       "Macon", "Madison", "Manchester", "Marina", "Marysville", "McAllen",
-       "McHenry", "Medford", "Melbourne", "Memphis", "Merced", "Mesa",
-       "Mesquite", "Miami", "Milwaukee", "Minneapolis", "Miramar",
-       "Mission Viejo", "Mobile", "Modesto", "Monroe", "Monterey", "Montgomery",
-       "Moreno Valley", "Murfreesboro", "Murrieta", "Muskegon", "Myrtle Beach",
-       "Naperville", "Naples", "Nashua", "Nashville", "New Bedford",
-       "New Haven", "New London", "New Orleans", "New York", "New York City",
-       "Newark", "Newburgh", "Newport News", "Norfolk", "Normal", "Norman",
-       "North Charleston", "North Las Vegas", "North Port", "Norwalk",
-       "Norwich",
-       "Cambridge", "Canton", "Cape Coral", "Carrollton", "Cary",
-       "Cathedral City", "Cedar Rapids", "Champaign", "Chandler", "Charleston",
-       "Charlotte", "Chattanooga", "Chesapeake", "Chicago", "Chula Vista",
-       "Cincinnati", "Clarke County", "Clarksville", "Clearwater", "Cleveland",
-       "College Station", "Colorado Springs", "Columbia", "Columbus",
-       "Concord", "Coral Springs", "Corona", "Corpus Christi", "Costa Mesa",
-       "Oakland", "Ocala", "Oceanside", "Odessa", "Ogden", "Oklahoma City",
-       "Olathe", "Olympia", "Omaha", "Ontario", "Orange", "Orem", "Orlando",
-       "Overland Park", "Oxnard",
-       "Palm Bay", "Palm Springs", "Palmdale", "Panama City", "Pasadena",
-       "Paterson", "Pembroke Pines", "Pensacola", "Peoria", "Philadelphia",
-       "Phoenix", "Pittsburgh", "Plano", "Pomona", "Pompano Beach",
-       "Port Arthur", "Port Orange", "Port Saint Lucie", "Port St. Lucie",
-       "Portland", "Portsmouth", "Poughkeepsie", "Providence", "Provo",
-       "Pueblo", "Punta Gorda",
-       "Sacramento", "Saginaw", "Saint Louis", "Saint Paul", "Saint Petersburg",
-       "Salem", "Salinas", "Salt Lake City", "San Antonio", "San Bernardino",
-       "San Buenaventura", "San Diego", "San Francisco", "San Jose",
-       "Santa Ana", "Santa Barbara", "Santa Clara", "Santa Clarita",
-       "Santa Cruz", "Santa Maria", "Santa Rosa", "Sarasota", "Savannah",
-       "Scottsdale", "Scranton", "Seaside", "Seattle", "Sebastian",
-       "Shreveport", "Simi Valley", "Sioux City", "Sioux Falls", "South Bend",
-       "South Lyon", "Spartanburg", "Spokane", "Springdale", "Springfield",
-       "St. Louis", "St. Paul", "St. Petersburg", "Stamford",
-       "Sterling Heights", "Stockton", "Sunnyvale", "Syracuse",
-       "Tacoma", "Tallahassee", "Tampa", "Temecula", "Tempe", "Thornton",
-       "Thousand Oaks", "Toledo", "Topeka", "Torrance", "Trenton", "Tucson",
-       "Tulsa", "Tuscaloosa", "Tyler",
-       "El Monte", "El Paso", "Elizabeth", "Elk Grove", "Elkhart", "Erie",
-       "Escondido", "Eugene", "Evansville", "Fairfield", "Fargo",
-       "Utica",
-       "Vallejo", "Vancouver", "Vero Beach", "Victorville", "Virginia Beach",
-       "Visalia",
-       "Waco", "Warren", "Washington", "Waterbury", "Waterloo", "West Covina",
-       "West Valley City", "Westminster", "Wichita", "Wilmington", "Winston",
-       "Winter Haven", "Worcester",
-       "Yakima", "Yonkers", "York", "Youngstown"
-    };
-
+    char* elements[NUM_OF_ELEMENTS];
     const unsigned int n = sizeof(elements) / sizeof(const char*);
+
+
+    /* Create random sequence */
+    for (e=0; e < n; e++) {
+      elements[e] = malloc(16);
+      sprintf(elements[e], "%03d", e);
+    }
+
+    for (e=0; e < n-1; e++) {
+      int idx = (rand() % (n-1-e));
+      char* tmp = elements[idx];
+      elements[idx] = elements[n-1-e];
+      elements[n-1-e] = tmp;
+    }
+
+    printf("Unsorted data :\n");
+    for (e=0; e < n; e++) {
+      printf ("%s ", elements[e]);
+    }
+    printf ("\n\n");
 
     printf("avlInsert:\n");
     for (e = 0; e < n; e++) {
     	TestNode* node = malloc(sizeof(TestNode));
-    	memset (node, 0, sizeof(*node));
-        printf("Add: %s\n", elements[e]);
-    	node->string = elements[e];
-    	avlInsert(&tree, (AvlNode*)node, elements[e], __compare);
+
+      if (!node)
+      {
+        fprintf (stderr, "Out of memory al line %d\n", __LINE__);
+        exit (1);
+      }
+
+      memset (node, 0, sizeof(*node));
+      printf("Add: %s\n", elements[e]);
+      node->string = elements[e];
+      avlInsert(&tree, (AvlNode*)node, elements[e], __compare);
     }
 
     avlTreeSanityCheck(tree);
@@ -195,7 +146,7 @@ main(int argc, char **argv)
     printf("\navlLastGet:\n");
     result = avlLastGet(tree);
     if (result) {
-        printf("Max: %s\n", ((TestNode*)result)->string);
+        printf("  Last: %s\n", ((TestNode*)result)->string);
     }
     else {
         printf("Couldn't find max\n");
@@ -221,23 +172,14 @@ main(int argc, char **argv)
 
     printf("\navlDelete:\n");
     for (e = 0; e < n; e++) {
-        result = avlDelete(&tree, elements[e], __compare);
-        printf("Removed: %s\n", ((TestNode*)result)->string);
-        free (result);
+       result = avlDelete(&tree, elements[e], __compare);
+       printf("Removed: %s\n", ((TestNode*)result)->string);
+       free (((TestNode*)result)->string);
+       free (result);
 //      avlPrint(tree, __print, NULL);
     }
 
     avlTreeSanityCheck(tree);
 
-#if 0
-    for(i = 0; i < N-1; i++) {
-        avlDeleteMin(&t);
-    }
-
-    avlSanityCheck(tree);
-    avlDestroy(t);
-#endif
-
     return 0;
 }
-
