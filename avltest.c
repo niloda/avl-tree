@@ -25,6 +25,8 @@
 
 #define NUM_OF_ELEMENTS 32
 
+#define UNUSED_PARAM(p) ((void)(p))
+
 typedef struct TestNode
 {
   AvlNode node;
@@ -33,7 +35,7 @@ typedef struct TestNode
 
 static int __print (const AvlNode* node, void* arg)
 {
-  arg = arg;
+  UNUSED_PARAM(arg);
   puts ((((TestNode*)node)->string));
   return arg ? *(int*)(arg) : 0;
 }
@@ -46,7 +48,7 @@ static int __compare (const AvlNode* node, const void* key)
 int
 main(int argc, char **argv)
 {
-    AvlTree tree = AVL_EMPTY;
+    AvlTree tree = EMPTY_TREE;
     AvlNode* result;
     int e;
 
@@ -87,6 +89,8 @@ main(int argc, char **argv)
       printf("Add: %s\n", elements[e]);
       node->string = elements[e];
       avlInsert(&tree, (AvlNode*)node, elements[e], __compare);
+//      avlPrint (tree, __print, NULL);
+      avlTreeSanityCheck(tree);
     }
 
     avlTreeSanityCheck(tree);
@@ -176,7 +180,8 @@ main(int argc, char **argv)
        printf("Removed: %s\n", ((TestNode*)result)->string);
        free (((TestNode*)result)->string);
        free (result);
-//      avlPrint(tree, __print, NULL);
+//       avlPrint (tree, __print, NULL);
+       avlTreeSanityCheck(tree);
     }
 
     avlTreeSanityCheck(tree);
