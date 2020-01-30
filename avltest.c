@@ -27,6 +27,9 @@
 
 #define UNUSED_PARAM(p) ((void)(p))
 
+#define STRHELPER(x) #x
+#define STRINGIFY(x) STRHELPER(x)
+
 typedef struct TestNode
 {
   AvlNode node;
@@ -90,21 +93,32 @@ main(int argc, char **argv)
       node->string = elements[e];
       avlInsert(&tree, (AvlNode*)node, elements[e], __compare);
 //      avlPrint (tree, __print, NULL);
-      avlTreeSanityCheck(tree);
+      if (avlTreeSanityCheck(tree)) {
+          printf("avlTreeSanityCheck: TEST FAILED\n");
+          exit(1);
+      }
     }
 
-    avlTreeSanityCheck(tree);
+    printf("\navlTreeSanityCheck:\n");
+    if (avlTreeSanityCheck(tree)) {
+        printf("TEST FAILED\n");
+        exit(1);
+    }
+    else
+      printf("TEST passed\n");
 
+
+    printf("\navlPrint:\n");
     avlPrint (tree, __print, NULL);
     printf("height %d\n", avlTreeHeightGet(tree));
 
-    printf("\navltree_walk (pre):\n");
+    printf("\navlTreeWalk (pre):\n");
     avlTreeWalk(tree, __print, NULL, NULL, NULL);
 
-    printf("\navltree_walk (in):\n");
+    printf("\navlTreeWalk (in):\n");
     avlTreeWalk(tree, NULL, __print, NULL, NULL);
 
-    printf("\navltree_walk (post):\n");
+    printf("\navlTreeWalk (post):\n");
     avlTreeWalk(tree, NULL, NULL, __print, NULL);
 
     printf("\navlNextGet:\n");
@@ -114,7 +128,9 @@ main(int argc, char **argv)
             printf("Next of %s: %s\n", elements[e], ((TestNode*)result)->string);
         }
         else {
-            printf("Couldn't find next of %s\n", elements[e]);
+            printf("Couldn't find next of %s: TEST %s\n",
+                   elements[e],
+                   atoi(elements[e]) == (NUM_OF_ELEMENTS-1) ? "passed" : "FAILED");
         }
     }
 
@@ -124,7 +140,7 @@ main(int argc, char **argv)
         printf("Next of \"\": %s\n", ((TestNode*)result)->string);
     }
     else {
-        printf("Couldn't find next of %s\n", elements[e]);
+        printf("Couldn't find next of \"\": TEST FAILED\n");
     }
 
     printf("\navlPrevGet:\n");
@@ -134,7 +150,9 @@ main(int argc, char **argv)
             printf("Prev of %s: %s\n", elements[e], ((TestNode*)result)->string);
         }
         else {
-            printf("Couldn't find prev of %s\n", elements[e]);
+            printf("Couldn't find prev of %s: TEST %s\n",
+                   elements[e],
+                   !atoi(elements[e]) ? "passed" : "FAILED");
         }
     }
 
@@ -144,16 +162,16 @@ main(int argc, char **argv)
         printf("  First: %s\n", ((TestNode*)result)->string);
     }
     else {
-        printf("Couldn't find min\n");
+        printf("Couldn't find first node: TEST FAILED\n");
     }
 
     printf("\navlLastGet:\n");
     result = avlLastGet(tree);
     if (result) {
-        printf("  Last: %s\n", ((TestNode*)result)->string);
+        printf("  Last: %s:\n", ((TestNode*)result)->string);
     }
     else {
-        printf("Couldn't find max\n");
+        printf("Couldn't find last node: TEST FAILED\n");
     }
 
     printf("\navlSearch:\n");
@@ -163,15 +181,15 @@ main(int argc, char **argv)
             printf("Found: %s\n", ((TestNode*)result)->string);
         }
         else {
-            printf("Couldn't find %s\n", elements[e]);
+            printf("Couldn't find %s: TEST FAILED\n", elements[e]);
         }
     }
-    result = avlSearch(tree, "NotToBeFound", __compare);
+    result = avlSearch(tree, STRINGIFY(NUM_OF_ELEMENTS), __compare);
     if (result) {
         printf("Found: %s\n", ((TestNode*)result)->string);
     }
     else {
-        printf("Couldn't find %s\n", "NotToBeFound");
+        printf("Couldn't find %s: TEST passed\n", STRINGIFY(NUM_OF_ELEMENTS));
     }
 
     printf("\navlDelete:\n");
@@ -181,10 +199,17 @@ main(int argc, char **argv)
        free (((TestNode*)result)->string);
        free (result);
 //       avlPrint (tree, __print, NULL);
-       avlTreeSanityCheck(tree);
+       if (avlTreeSanityCheck(tree)) {
+           printf("avlTreeSanityCheck: TEST FAILED\n");
+           exit(1);
+       }
     }
 
-    avlTreeSanityCheck(tree);
+    printf("\navlTreeSanityCheck:\n");
+    if (avlTreeSanityCheck(tree))
+        printf("TEST FAILED\n");
+    else
+      printf("TEST passed\n");
 
-    return 0;
+    exit (0);
 }
