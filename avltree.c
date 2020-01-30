@@ -22,9 +22,9 @@
  * An AVL tree (named after inventors Adelson-Velsky and Landis)
  * is a height-balanced binary search tree in which the heights
  * of a node’s two sub-trees are not allowed to differ by more than one.
- * For example, looking at the below schemas, the first tree is balanced,i
- * while the other two are unbalanced because the difference between thei
- * two subi-trees of node A is of 2: 
+ * Looking at the below schemas, the first tree is balanced, while the
+ * other two are unbalanced since the difference between the left and
+ * right sub-trees of node A is of 2:
  *
  *                   A                          C
  *                    \                        /
@@ -33,11 +33,11 @@
  *    A   C              C                  A
  *
  *   Balanced      Not Balanced          Not Balanced
- *                 "Right Heavy"         "Left Heavy"
+ *                 "Right too high"      "Left too high"
  *
- * If a tree becomes unbalanced by adding or deletinig a node, the balance can
- * be restored by rotations, which change the shape of the tree, but preserve
- * the Binary Search Tree property.
+ * If a tree becomes unbalanced after a insertion or deletion operation,
+ * the balance can be restored by rotations, which change the shape of
+ * the tree,
  *
  * Below are a left rotation at A node, and a right rotation at C node:
  *
@@ -52,9 +52,9 @@
  * When unbalanced trees cannot be balanced by a single rotation, we need to
  * do a double rotation:
  *
- *  - A double left rotation is a left rotation on the left subtree
+ *  - A double left rotation is a left rotation on the left sub-tree
  *    followed by a right rotation on the root
- *  - A double right rotation is a right rotation on the right subtree
+ *  - A double right rotation is a right rotation on the right sub-tree
  *    followed by a left rotation on the root
  *
  * For example, here is a double left rotation:
