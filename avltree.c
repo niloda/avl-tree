@@ -338,16 +338,27 @@ int avlTreeWalk(const AvlTree tree, avlCallback pre,
 * PARAMETERS:
 *   tree:    pointer to the root node
 *
-* RETURNS: none
+* RETURNS: -1 if there is an error
+*           0 otherwise
 */
-void avlTreeSanityCheck(const AvlTree tree)
+int avlTreeSanityCheck(const AvlTree tree)
 {
+    int rc = 0;
+
     if(tree != EMPTY_TREE) {
-        avlTreeSanityCheck(tree->left);
-        avlTreeSanityCheck(tree->right);
-        assert(tree->height ==
-               1 + Max(avlTreeHeightGet(tree->left), avlTreeHeightGet(tree->right)));
+        rc = avlTreeSanityCheck(tree->left);
+        if (rc) return rc;
+
+        rc = avlTreeSanityCheck(tree->right);
+        if (rc) return rc;
+
+        if ( tree->height !=
+             1 + Max(avlTreeHeightGet(tree->left), avlTreeHeightGet(tree->right)) ) {
+          rc = -1;
+        }
     }
+
+    return rc;
 }
 
 /*******************************************************************************

@@ -173,9 +173,10 @@ int avlTreeWalk(const AvlTree tree, avlCallback pre,
 * PARAMETERS:
 *   tree:    pointer to the root node
 *
-* RETURNS: none
+* RETURNS: -1 if there is an error
+*           0 otherwise
 */
-void avlTreeSanityCheck(const AvlTree tree);
+int avlTreeSanityCheck(const AvlTree tree);
 
 /*******************************************************************************
 * avlInsert - insert a node in the tree

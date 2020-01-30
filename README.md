@@ -86,7 +86,7 @@ The following methods have been implemented:
 > This function verifies that height fields are correct throughout the tree.
 > This is a debug function, it aborts at the first error in the tree.
 
-    ___void avlTreeSanityCheck(const AvlTree tree);___
+___int avlTreeSanityCheck(const AvlTree tree);___
 
 > avlTreeWalk 
 > This function enters each node in the tree and calls any of the callback
