@@ -374,11 +374,8 @@ int avlTreeSanityCheck(const AvlTree tree)
 static
 void avlFixHeight(AvlTree tree)
 {
-    if(tree != EMPTY_TREE) {
-        avlFixHeight(tree->left);
-        avlFixHeight(tree->right);
-        tree->height = 1 + Max(avlTreeHeightGet(tree->left), avlTreeHeightGet(tree->right));
-    }
+    assert(tree != EMPTY_TREE);
+    tree->height = 1 + Max(avlTreeHeightGet(tree->left), avlTreeHeightGet(tree->right));
 }
 
 /*******************************************************************************
@@ -393,7 +390,7 @@ void avlFixHeight(AvlTree tree)
 *   A   B                      B   C
 *
 * PARAMETERS:
-*   tree:    pointer to the root node
+*   tree:    address of the pointer to the root node
 *
 * RETURNS: none
 */
@@ -411,6 +408,10 @@ void avlRotateRight(AvlTree *tree)
     oldRoot->left = oldMiddle;                        /* (y).right = (B) */
     newRoot->right = oldRoot;                         /* (x).right = (y) */
     *tree = newRoot;                                  /* root = (x) */
+
+    /* update heights */
+    avlFixHeight((*tree)->right);                     /* old root */
+    avlFixHeight(*tree);                              /* new root */
 }
 
 /*******************************************************************************
@@ -425,7 +426,7 @@ void avlRotateRight(AvlTree *tree)
 *   A   B                      B   C
 *
 * PARAMETERS:
-*   tree:    pointer to the root node
+*   tree:    address of the pointer to the root node
 *
 * RETURNS: none
 */
@@ -443,16 +444,20 @@ void avlRotateLeft(AvlTree *tree)
     oldRoot->right = oldMiddle;                       /* (x).right = (B) */
     newRoot->left = oldRoot;                          /* (y).left = (x) */
     *tree = newRoot;                                  /* root = (y) */
+
+    /* update heights */
+    avlFixHeight((*tree)->left);                      /* old root */
+    avlFixHeight(*tree);                              /* new root */
 }
 
 /*******************************************************************************
-* avlRebalance - rebalance the tree
+* avlRebalance - re-balance the tree
 *
-* This routine rebalances the tree and it is called every time a node is added
-* or removed from the tree.
+* This routine is called every time a node is added or removed from the tree
+* in order to re-balance the tree.
 *
 * PARAMETERS:
-*   tree:    pointer to the root node
+*   tree:    address of the pointer to the root node
 *
 * RETURNS: none
 */
@@ -460,6 +465,7 @@ static
 void avlRebalance(AvlTree *tree)
 {
     if(*tree != EMPTY_TREE) {
+        avlFixHeight(*tree);
         if(avlTreeHeightGet((*tree)->left) > avlTreeHeightGet((*tree)->right) + 1) {
              /* imbalanced! */
              /* how to fix it? */
@@ -489,7 +495,6 @@ void avlRebalance(AvlTree *tree)
             }
         }
         /* update height */
-        avlFixHeight(*tree);
     }
 }
 
@@ -500,7 +505,7 @@ void avlRebalance(AvlTree *tree)
 * If needed it automatically rebalances the tree, this could replace root.
 *
 * PARAMETERS:
-*   tree:    pointer to the root node
+*   tree:    address of the pointer to the root node
 *   node:    node to be added to the tree
 *   key:     sorting key
 *   compare: function used to compare sorting keys
@@ -513,7 +518,7 @@ int avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare)
 {
     int rc = 0;
 
-    if ((tree == EMPTY_TREE) || !node || !key || !compare)
+    if ((tree == EMPTY_TREE) || (tree == EMPTY_TREE) || !node || !key || !compare)
         return (-1);
 
     /* insertion procedure */
@@ -549,7 +554,7 @@ int avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare)
 * 'left' field of the parent node.
 *
 * PARAMETERS:
-*   tree:    pointer to the root node
+*   tree:    address of the pointer to the root node
 *
 * RETURNS: the pointer to the pointer the node with lowest key in tree
 *          (the root if left subtree is empty)
@@ -558,6 +563,7 @@ static AvlNode** avlFindMin(AvlTree *tree)
 {
     AvlNode** pNode = tree;
 
+    assert(tree != EMPTY_TREE);
     assert((*tree) != EMPTY_TREE);
 
     while ((*pNode)->left) {
@@ -565,6 +571,26 @@ static AvlNode** avlFindMin(AvlTree *tree)
     }
 
     return (pNode);
+}
+
+/*******************************************************************************
+* avlRebalanceUpToSucccessor - recursively re-balance the tree
+*
+* This routine re-balance the tree up to the successor of the root node.
+* The successor is always the leftmost node of the right branch
+*
+* PARAMETERS:
+*   tree:    address of the pointer to the root node
+*
+* RETURNS: none
+*/
+static
+void avlRebalanceUpToSucccessor(AvlTree *tree)
+{
+    if((tree != EMPTY_TREE) && ((*tree) != EMPTY_TREE)) {
+        avlRebalanceUpToSucccessor(&((*tree)->left));
+        avlRebalance(tree);
+    }
 }
 
 /*******************************************************************************
@@ -576,7 +602,7 @@ static AvlNode** avlFindMin(AvlTree *tree)
 * The caller has in charge the de-allocation of the removed node.
 *
 * PARAMETERS:
-*   tree:    pointer to the root node
+*   tree:    address of the pointer to the root node
 *   key:     sorting key
 *   compare: function used to compare sorting keys
 *
@@ -587,7 +613,7 @@ AvlNode* avlDelete(AvlTree *tree, void* key, avlCompare compare)
 {
     AvlNode* pDelete = NULL;
 
-    if((*tree == EMPTY_TREE) || !key || !compare) {
+    if((tree == EMPTY_TREE) || (*tree == EMPTY_TREE) || !key || !compare) {
         return (NULL);
     }
     else {
@@ -595,17 +621,21 @@ AvlNode* avlDelete(AvlTree *tree, void* key, avlCompare compare)
         if(!rc) {
             /* do we have a right child? */
             if((*tree)->right != EMPTY_TREE) {
+
                 /* Find the successor: min value in right subtree */
-                AvlNode** ppReplace = avlFindMin (&(*tree)->right);
-                AvlNode* pReplace = (*ppReplace);
+                AvlNode** ppNode = avlFindMin (&(*tree)->right);
+                AvlNode* pReplace = (*ppNode);
                 pDelete = (*tree);
 
                 /* Replace node with successor */
-                *ppReplace = pReplace->right;
+                *ppNode = pReplace->right;
                 pReplace->right = (*tree)->right;
                 pReplace->left = (*tree)->left;
                 pReplace->height = (*tree)->height;
                 *tree = pReplace;
+
+                /* re-balance tree up to the successor */
+                avlRebalanceUpToSucccessor (&((*tree)->right));
 
             } else {
                 /* splice out root */

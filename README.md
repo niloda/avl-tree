@@ -4,8 +4,10 @@
 
 This project provides a library to manage a balanced tree using AVL algorithm.
 The library implements the basic operations to insert and remove nodes from the tree and to simplify data navigation.
-The nodes in the tree are sorted using a user-defined function for comparing node's key. There cannot be two (or more) nodes in the tree with the same key. A balancing algorithm is run after each insertion or deletion operation.
+The nodes in the tree are sorted using a user-defined function for comparing node's key. There cannot be two (or more) nodes in the tree with the same key. A balancing algorithm is run after adding or removing a node.
 
+Naming convention is lower camel case.
+ 
 The data structure of the node is user-definded and based on the extension of the AvlNode type, that must be the first field in the node structure.
 
 For example: 
@@ -17,7 +19,7 @@ For example:
         char*   string;
     } myNode;
   
-In such a way, a pointer to myNode can be casted to a pointer to AvlNode.
+In such a way, a pointer to myNode can be cast to a pointer to AvlNode.
 
 A simple test program is provided with the library which generates an unsorted sequence of strings corresponding to the numbers from 000 to 031 and inserts it in a sorted tree. All methods provided by the library are then run based on the contents of the resulting tree. Having chosen the strings corresponding to a sequence of numbers, it is quite easy to understand from the printouts if the methods return the expected data, for example, one cannot be wrong in checking the previous and subsequent numbers.
 
