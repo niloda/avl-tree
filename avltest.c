@@ -195,9 +195,14 @@ main(int argc, char **argv)
     printf("\navlDelete:\n");
     for (e = 0; e < n; e++) {
        result = avlDelete(&tree, elements[e], __compare);
-       printf("Removed: %s\n", ((TestNode*)result)->string);
-       free (((TestNode*)result)->string);
-       free (result);
+       if (result) {
+           printf("Removed: %s\n", ((TestNode*)result)->string);
+           free (((TestNode*)result)->string);
+           free (result);
+       }
+       else
+           printf("Couldn't remove %s: TEST FAILED\n", elements[e]);
+
 //       avlPrint (tree, __print, NULL);
        if (avlTreeSanityCheck(tree)) {
            printf("avlTreeSanityCheck: TEST FAILED\n");
