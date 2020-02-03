@@ -20,8 +20,10 @@
  * avltree.c
  *
  * An AVL tree (named after inventors Adelson-Velsky and Landis)
- * is a height-balanced binary search tree in which the heights
- * of a node’s two sub-trees are not allowed to differ by more than one.
+ * is a self-balanced binary search tree in which the heights of the
+ * two child subtrees of any node differ by at most one. At any time
+ * they are not allowed to differ by more than one.
+ *
  * Looking at the below schemas, the first tree is balanced, while the
  * other two are unbalanced since the difference between the left and
  * right sub-trees of node A is of 2:
@@ -35,7 +37,7 @@
  *   Balanced      Not Balanced          Not Balanced
  *                 "Right too high"      "Left too high"
  *
- * If a tree becomes unbalanced after a insertion or deletion operation,
+ * When a tree becomes unbalanced after a insertion or deletion operation,
  * the balance can be restored by rotations, which change the shape of
  * the tree,
  *
@@ -49,7 +51,7 @@
  *
  *           Left Rotation                 Right Rotation
  *
- * When unbalanced trees cannot be balanced by a single rotation, we need to
+ * If unbalanced trees cannot be balanced by a single rotation, we need to
  * do a double rotation:
  *
  *  - A double left rotation is a left rotation on the left sub-tree
@@ -59,21 +61,21 @@
  *
  * For example, here is a double left rotation:
  *
- *      C             +-->   C
- *     /              |    /
- *    A  <--+    -->  +-  B      -->      B
- *     \    |            /               / \
- *      B  -+           A               A   C
+ *      C                +-->   C
+ *     /                 |    /
+ *    A  <--+    -->     +-  B      -->      B
+ *     \    |               /               / \
+ *      B  -+              A               A   C
  *
  * 1. Rotate Left at A   2. Rotate Right at C
  *
  * and here is a double right rotation:
  *
- *      A              A  <--+
- *       \              \    |
- *  +-->  C     -->      B  -+    -->     B
- *  |    /                \              / \
- *  +-  B                  C            A   C
+ *      A                 A  <--+
+ *       \                 \    |
+ *  +-->  C     -->         B  -+    -->     B
+ *  |    /                   \              / \
+ *  +-  B                     C            A   C
  *
  * 1. Rotate Right at C   2. Rotate Left at A
  */
@@ -275,7 +277,7 @@ AvlNode* avlPrevGet(const AvlTree tree, const void * key, avlCompare compare)
 *
 *  - pre()  callback is called in pre-order
 *  - in()   callback is called in in-order
-*  - post() callbask is called in post-order
+*  - post() callback is called in post-order
 *
 * The pointers to the callback function can be NULL.
 * The walk stops when a callback return a non-zero value

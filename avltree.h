@@ -143,7 +143,7 @@ AvlNode* avlPrevGet(const AvlTree tree, const void * key, avlCompare compare);
 *
 *  - pre()  callback is called in pre-order
 *  - in()   callback is called in in-order
-*  - post() callbask is called in post-order
+*  - post() callback is called in post-order
 *
 * The pointers to the callback function can be NULL.
 * The walk stops when the callback return a non-zero value
