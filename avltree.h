@@ -29,36 +29,37 @@ extern "C" {
 
 /* implementation of an AVL tree with explicit heights */
 
-typedef struct avlNode *AvlTree;
+typedef struct avl_node *avl_tree;
 
 /* empty avl tree is just a null pointer */
 
 #define EMPTY_TREE (0)
 
 /* implementation of an AVL tree with explicit heights */
-typedef struct avlNode {
-    struct avlNode *left;
-    struct avlNode *right;
+typedef struct avl_node {
+    struct avl_node *left;
+    struct avl_node *right;
     int height;
-} AvlNode;
+} avl_node;
 
-typedef int (*avlCompare)(const AvlNode*, const void*);
-typedef int (*avlCallback)(const AvlNode*, void*);
+typedef int (*avl_compare)(const avl_node*, const void*);
+typedef int (*avl_callback)(const avl_node*, void*);
  
 /*******************************************************************************
-* avlTreeHeightGet - get the height of a node
+* avl_get_height - get the height of a node
 *
 * This function return the height of a node in the tree.
+* If <node> is the root node, the returned value is the height of the tree.
 *
 * PARAMETERS:
 *   node:  pointer to the node
 *
 * RETURNS: returns the height of the node
 */
-int avlTreeHeightGet(const AvlNode* node);
+int avl_get_height(const avl_node* node);
 
 /*******************************************************************************
-* avlSearch - search a specific node in the tree
+* avl_search - search a specific node in the tree
 *
 * This function looks in the tree for the node that matches <key>.
 *
@@ -70,12 +71,12 @@ int avlTreeHeightGet(const AvlNode* node);
 * RETURNS: return pointer to the found node
 *          NULL if no node has been found
 */
-AvlNode* avlSearch(AvlTree tree, void* key, avlCompare compare);
+avl_node* avl_search(avl_tree tree, void* key, avl_compare compare);
 
 /*******************************************************************************
-* avlFirstGet - find a node with lowest key in tree
+* avl_get_first - find a node with lowest key in tree
 *
-* This routine finds the node with lowest key in the tree and returns the
+* This function finds the node with lowest key in the tree and returns the
 * pointer to the node.
 *
 * PARAMETERS:
@@ -85,12 +86,12 @@ AvlNode* avlSearch(AvlTree tree, void* key, avlCompare compare);
 *          (the root if left subtree is empty)
 *          NULL if the tree is empty
 */
-AvlNode* avlFirstGet (const AvlTree tree);
+avl_node* avl_get_first (const avl_tree tree);
 
 /*******************************************************************************
-* avlLastGet - find a node with highest key in tree
+* avl_get_last - find a node with highest key in tree
 *
-* This routine finds the node with highest key in the tree and returns the
+* This function finds the node with highest key in the tree and returns the
 * pointer to the node.
 *
 * PARAMETERS:
@@ -100,12 +101,12 @@ AvlNode* avlFirstGet (const AvlTree tree);
 *          (the root if right subtree is empty)
 *          NULL if the tree is empty
 */
-AvlNode* avlLastGet (const AvlTree tree);
+avl_node* avl_get_last (const avl_tree tree);
 
 /*******************************************************************************
-* avlNextGet - find the next node in tree
+* avl_get_next - find the next node in tree
 *
-* This routine finds the next node in the tree of the one that matches <key>.
+* This function finds the next node in the tree of the one that matches <key>.
 *
 * PARAMETERS:
 *   tree:    pointer to the root node
@@ -115,12 +116,12 @@ AvlNode* avlLastGet (const AvlTree tree);
 * RETURNS: the pointer to the next node in tree
 *          NULL if next node does not exists
 */
-AvlNode* avlNextGet(const AvlTree tree, const void * key, avlCompare compare);
+avl_node* avl_get_next(const avl_tree tree, const void * key, avl_compare compare);
 
 /*******************************************************************************
-* avlPrevGet - find the previous node in tree
+* avl_get_prev - find the previous node in tree
 *
-* This routine finds the previous node in the tree of the one that matches <key>.
+* This function finds the previous node in the tree of the one that matches <key>.
 *
 * PARAMETERS:
 *   tree:    pointer to the root node
@@ -130,10 +131,10 @@ AvlNode* avlNextGet(const AvlTree tree, const void * key, avlCompare compare);
 * RETURNS: the pointer to the previous node in tree
 *          NULL if previous node hoes not exists
 */
-AvlNode* avlPrevGet(const AvlTree tree, const void * key, avlCompare compare);
+avl_node* avl_get_prev(const avl_tree tree, const void * key, avl_compare compare);
 
 /*******************************************************************************
-* avlTreeWalk - walk the tree and execute callbacks on each node
+* avl_walk - walk the tree and execute callbacks on each node
 *
 * This function enters each node in the tree and calls any of the callback
 * functions for each node.
@@ -159,13 +160,13 @@ AvlNode* avlPrevGet(const AvlTree tree, const void * key, avlCompare compare);
 *          1 if the tree is empty
 *          the return code of the callbacks if not zero
 */
-int avlTreeWalk(const AvlTree tree, avlCallback pre,
-                                    avlCallback in,
-                                    avlCallback post,
-                                    void* arg);
+int avl_walk(const avl_tree tree, avl_callback pre,
+                                  avl_callback in,
+                                  avl_callback post,
+                                  void* arg);
 
 /*******************************************************************************
-* avlTreeSanityCheck - assert correctness of the height fields
+* avl_sanity_check - assert correctness of the height fields
 *
 * This function verifies that height fields are correct throughout the tree.
 * This is a debug function, it aborts at the first error in the tree.
@@ -176,12 +177,12 @@ int avlTreeWalk(const AvlTree tree, avlCallback pre,
 * RETURNS: -1 if there is an error
 *           0 otherwise
 */
-int avlTreeSanityCheck(const AvlTree tree);
+int avl_sanity_check(const avl_tree tree);
 
 /*******************************************************************************
-* avlInsert - insert a node in the tree
+* avl_insert - insert a node in the tree
 *
-* This routine inserts a new node in an AVL tree.
+* This function inserts a new node in an AVL tree.
 * If needed it automatically rebalances the tree, this could replace root.
 *
 * PARAMETERS:
@@ -194,12 +195,12 @@ int avlTreeSanityCheck(const AvlTree tree);
 *          -1 if there is a generic error
 *          -2 if a node with the key exists
 */
-int avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare);
+int avl_insert(avl_tree *tree, avl_node* node, void* key, avl_compare compare);
 
 /*******************************************************************************
-* avlDelete - delete a node from the tree
+* avl_delete - delete a node from the tree
 *
-* This routine removes an existing node in an AVL tree on key basis.
+* This function removes an existing node in an AVL tree on key basis.
 * If needed it automatically rebalances the tree, this could replace root.
 *
 * PARAMETERS:
@@ -210,12 +211,12 @@ int avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare);
 * RETURNS: the pointer to the removed node (the caller must delete/free the node)
 *          NULL if the node does not exists
 */
-AvlNode* avlDelete(AvlTree *tree, void* key, avlCompare compare);
+avl_node* avl_delete(avl_tree *tree, void* key, avl_compare compare);
 
 /*******************************************************************************
-* avlPrint - graphical print of all tree nodes
+* avl_print - graphical print of all tree nodes
 *
-* This routine prints a graphic of the tree content.
+* This function prints a graphic of the tree content.
 * For the best result, print() should print the node content in a single row.
 *
 * PARAMETERS:
@@ -225,7 +226,7 @@ AvlNode* avlDelete(AvlTree *tree, void* key, avlCompare compare);
 *
 * RETURNS: none
 */
-void avlPrint(const AvlTree tree, avlCallback print, void* arg);
+void avl_print(const avl_tree tree, avl_callback print, void* arg);
 
 #endif /* AVLTREE_H */
 

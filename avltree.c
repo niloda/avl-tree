@@ -87,16 +87,17 @@
 #include "avltree.h"
 
 /*******************************************************************************
-* avlTreeHeightGet - get the height of a node
+* avl_get_height - get the height of a node
 *
 * This function return the height of a node in the tree.
+* If <node> is the root node, the returned value is the height of the tree.
 *
 * PARAMETERS:
 *   node:  pointer to the node
 *
 * RETURNS: returns the height of the node
 */
-int avlTreeHeightGet(const AvlNode* node)
+int avl_get_height(const avl_node* node)
 {
     if(node != EMPTY_TREE) {
         return (node->height);
@@ -106,7 +107,7 @@ int avlTreeHeightGet(const AvlNode* node)
 }
 
 /*******************************************************************************
-* avlSearch - search a specific node in the tree
+* avl_search - search a specific node in the tree
 *
 * This function looks in the tree for the node that matches <key>.
 *
@@ -118,9 +119,9 @@ int avlTreeHeightGet(const AvlNode* node)
 * RETURNS: return pointer to the found node
 *          NULL if no node has been found
 */
-AvlNode* avlSearch(const AvlTree tree, void* key, avlCompare compare)
+avl_node* avl_search(const avl_tree tree, void* key, avl_compare compare)
 {
-    AvlNode* pNode = tree;
+    avl_node* pNode = tree;
 
     if(tree == EMPTY_TREE || !key || !compare) {
         return (NULL);
@@ -142,9 +143,9 @@ AvlNode* avlSearch(const AvlTree tree, void* key, avlCompare compare)
 }
 
 /*******************************************************************************
-* avlFirstGet - find a node with lowest key in tree
+* avl_get_first - find a node with lowest key in tree
 *
-* This routine finds the node with lowest key in the tree and returns the
+* This function finds the node with lowest key in the tree and returns the
 * pointer to the node.
 *
 * PARAMETERS:
@@ -154,9 +155,9 @@ AvlNode* avlSearch(const AvlTree tree, void* key, avlCompare compare)
 *          (the root if left subtree is empty)
 *          NULL if the tree is empty
 */
-AvlNode* avlFirstGet (const AvlTree tree)
+avl_node* avl_get_first (const avl_tree tree)
 {
-    AvlNode* pNode = NULL;
+    avl_node* pNode = NULL;
 
     if (tree == EMPTY_TREE)
         return (NULL);
@@ -172,9 +173,9 @@ AvlNode* avlFirstGet (const AvlTree tree)
 }
 
 /*******************************************************************************
-* avlLastGet - find a node with highest key in tree
+* avl_get_last - find a node with highest key in tree
 *
-* This routine finds the node with highest key in the tree and returns the
+* This function finds the node with highest key in the tree and returns the
 * pointer to the node.
 *
 * PARAMETERS:
@@ -184,9 +185,9 @@ AvlNode* avlFirstGet (const AvlTree tree)
 *          (the root if right subtree is empty)
 *          NULL if the tree is empty
 */
-AvlNode* avlLastGet (const AvlTree tree)
+avl_node* avl_get_last (const avl_tree tree)
 {
-    AvlNode* pNode = NULL;
+    avl_node* pNode = NULL;
 
     if (tree == EMPTY_TREE)
         return (NULL);
@@ -202,9 +203,9 @@ AvlNode* avlLastGet (const AvlTree tree)
 }
 
 /*******************************************************************************
-* avlNextGet - find the next node in tree
+* avl_get_next - find the next node in tree
 *
-* This routine finds the next node in the tree of the one that matches <key>.
+* This function finds the next node in the tree of the one that matches <key>.
 *
 * PARAMETERS:
 *   tree:    pointer to the root node
@@ -214,10 +215,10 @@ AvlNode* avlLastGet (const AvlTree tree)
 * RETURNS: the pointer to the next node in tree
 *          NULL if next node does not exists
 */
-AvlNode* avlNextGet(const AvlTree tree, const void * key, avlCompare compare)
+avl_node* avl_get_next(const avl_tree tree, const void * key, avl_compare compare)
 {
-    AvlNode* pNode = NULL;
-    AvlNode* pNext = NULL;
+    avl_node* pNode = NULL;
+    avl_node* pNext = NULL;
 
     if ((tree == EMPTY_TREE) || !key || !compare)
         return (NULL);
@@ -236,9 +237,9 @@ AvlNode* avlNextGet(const AvlTree tree, const void * key, avlCompare compare)
 }
 
 /*******************************************************************************
-* avlPrevGet - find the previous node in tree
+* avl_get_prev - find the previous node in tree
 *
-* This routine finds the previous node in the tree of the one that matches <key>.
+* This function finds the previous node in the tree of the one that matches <key>.
 *
 * PARAMETERS:
 *   tree:    pointer to the root node
@@ -248,10 +249,10 @@ AvlNode* avlNextGet(const AvlTree tree, const void * key, avlCompare compare)
 * RETURNS: the pointer to the previous node in tree
 *          NULL if previous node hoes not exists
 */
-AvlNode* avlPrevGet(const AvlTree tree, const void * key, avlCompare compare)
+avl_node* avl_get_prev(const avl_tree tree, const void * key, avl_compare compare)
 {
-    AvlNode* pNode = NULL;
-    AvlNode* pPrev = NULL;
+    avl_node* pNode = NULL;
+    avl_node* pPrev = NULL;
 
     if ((tree == EMPTY_TREE) || !key)
         return (NULL);
@@ -270,7 +271,7 @@ AvlNode* avlPrevGet(const AvlTree tree, const void * key, avlCompare compare)
 }
 
 /*******************************************************************************
-* avlTreeWalk - walk the tree and execute callbacks on each node
+* avl_walk - walk the tree and execute callbacks on each node
 *
 * This function enters each node in the tree and calls any of the callback
 * functions for each node.
@@ -293,46 +294,46 @@ AvlNode* avlPrevGet(const AvlTree tree, const void * key, avlCompare compare)
 *          1 if the tree is empty
 *          the return code of the callbacks if not zero
 */
-int avlTreeWalk(const AvlTree tree, avlCallback pre,
-                                    avlCallback in,
-                                    avlCallback post,
-                                    void* arg)
+int avl_walk(const avl_tree tree, avl_callback pre,
+                                  avl_callback in,
+                                  avl_callback post,
+                                  void* arg)
 {
     int rc = 0;
 
     if (tree == EMPTY_TREE)
         return (1);
 
-    /* call pre-order routine */
+    /* call pre-order function */
     if (NULL != pre)
        if ((rc = pre(tree, arg)))
          return (rc);
 
     /* walk left side */
     if (tree->left != NULL) {
-       if ((rc = avlTreeWalk(tree->left, pre, in, post, arg)))
+       if ((rc = avl_walk(tree->left, pre, in, post, arg)))
          return (rc);
     }
 
-    /* call in-order routine */
+    /* call in-order function */
     if (NULL != in)
        if ((rc = in(tree, arg)))
          return (rc);
 
     /* walk right side */
     if (tree->right != NULL) {
-       if ((rc = avlTreeWalk(tree->right, pre, in, post, arg)))
+       if ((rc = avl_walk(tree->right, pre, in, post, arg)))
          return (rc);
     }
 
-    /* call post-order routine */
+    /* call post-order function */
     if (NULL != post)
        if ((rc = post(tree, arg)))
          return (rc);
 }
 
 /*******************************************************************************
-* avlTreeSanityCheck - assert correctness of the height fields
+* avl_sanity_check - assert correctness of the height fields
 *
 * This function verifies that height fields are correct throughout the tree.
 * This is a debug function, it aborts at the first error in the tree.
@@ -343,19 +344,19 @@ int avlTreeWalk(const AvlTree tree, avlCallback pre,
 * RETURNS: -1 if there is an error
 *           0 otherwise
 */
-int avlTreeSanityCheck(const AvlTree tree)
+int avl_sanity_check(const avl_tree tree)
 {
     int rc = 0;
 
     if(tree != EMPTY_TREE) {
-        rc = avlTreeSanityCheck(tree->left);
+        rc = avl_sanity_check(tree->left);
         if (rc) return rc;
 
-        rc = avlTreeSanityCheck(tree->right);
+        rc = avl_sanity_check(tree->right);
         if (rc) return rc;
 
         if ( tree->height !=
-             1 + Max(avlTreeHeightGet(tree->left), avlTreeHeightGet(tree->right)) ) {
+             1 + Max(avl_get_height(tree->left), avl_get_height(tree->right)) ) {
           rc = -1;
         }
     }
@@ -364,7 +365,7 @@ int avlTreeSanityCheck(const AvlTree tree)
 }
 
 /*******************************************************************************
-* avlFixHeight - recompute height of a tree
+* avl_fix_height - recompute height of a tree
 *
 * This function recursively recomputes the height fields of the tree.
 *
@@ -374,14 +375,14 @@ int avlTreeSanityCheck(const AvlTree tree)
 * RETURNS: none
 */
 static
-void avlFixHeight(AvlTree tree)
+void avl_fix_height(avl_tree tree)
 {
     assert(tree != EMPTY_TREE);
-    tree->height = 1 + Max(avlTreeHeightGet(tree->left), avlTreeHeightGet(tree->right));
+    tree->height = 1 + Max(avl_get_height(tree->left), avl_get_height(tree->right));
 }
 
 /*******************************************************************************
-* avlRotateRight - perform a right rotation
+* avl_rotate_right - perform a right rotation
 *
 * This function performs a right rotation of the left child to root:
 *
@@ -397,27 +398,27 @@ void avlFixHeight(AvlTree tree)
 * RETURNS: none
 */
 static
-void avlRotateRight(AvlTree *tree)
+void avl_rotate_right(avl_tree *tree)
 {
-    AvlTree oldRoot;
-    AvlTree newRoot;
-    AvlTree oldMiddle;
+    avl_tree old_root;
+    avl_tree new_root;
+    avl_tree old_middle;
 
-    oldRoot = *tree;                                  /* (y) */
-    newRoot = oldRoot->left;                          /* (x) */
-    oldMiddle = newRoot->right;                       /* (B) */
+    old_root = *tree;                                  /* (y) */
+    new_root = old_root->left;                         /* (x) */
+    old_middle = new_root->right;                      /* (B) */
 
-    oldRoot->left = oldMiddle;                        /* (y).right = (B) */
-    newRoot->right = oldRoot;                         /* (x).right = (y) */
-    *tree = newRoot;                                  /* root = (x) */
+    old_root->left = old_middle;                       /* (y).right = (B) */
+    new_root->right = old_root;                        /* (x).right = (y) */
+    *tree = new_root;                                  /* root = (x) */
 
     /* update heights */
-    avlFixHeight((*tree)->right);                     /* old root */
-    avlFixHeight(*tree);                              /* new root */
+    avl_fix_height((*tree)->right);                    /* old root */
+    avl_fix_height(*tree);                             /* new root */
 }
 
 /*******************************************************************************
-* avlRotateLeft - perform a left rotation
+* avl_rotate_left - perform a left rotation
 *
 * This function performs a left rotation of the right child to root
 *
@@ -433,29 +434,29 @@ void avlRotateRight(AvlTree *tree)
 * RETURNS: none
 */
 static
-void avlRotateLeft(AvlTree *tree)
+void avl_rotate_left(avl_tree *tree)
 {
-    AvlTree oldRoot;
-    AvlTree newRoot;
-    AvlTree oldMiddle;
+    avl_tree old_root;
+    avl_tree new_root;
+    avl_tree old_middle;
 
-    oldRoot = *tree;                                  /* (x) */
-    newRoot = oldRoot->right;                         /* (y) */
-    oldMiddle = newRoot->left;                        /* (B) */
+    old_root = *tree;                                  /* (x) */
+    new_root = old_root->right;                        /* (y) */
+    old_middle = new_root->left;                       /* (B) */
 
-    oldRoot->right = oldMiddle;                       /* (x).right = (B) */
-    newRoot->left = oldRoot;                          /* (y).left = (x) */
-    *tree = newRoot;                                  /* root = (y) */
+    old_root->right = old_middle;                      /* (x).right = (B) */
+    new_root->left = old_root;                         /* (y).left = (x) */
+    *tree = new_root;                                  /* root = (y) */
 
     /* update heights */
-    avlFixHeight((*tree)->left);                      /* old root */
-    avlFixHeight(*tree);                              /* new root */
+    avl_fix_height((*tree)->left);                     /* old root */
+    avl_fix_height(*tree);                             /* new root */
 }
 
 /*******************************************************************************
-* avlRebalance - re-balance the tree
+* avl_rebalance - re-balance the tree
 *
-* This routine is called every time a node is added or removed from the tree
+* This function is called every time a node is added or removed from the tree
 * in order to re-balance the tree.
 *
 * PARAMETERS:
@@ -464,36 +465,36 @@ void avlRotateLeft(AvlTree *tree)
 * RETURNS: none
 */
 static
-void avlRebalance(AvlTree *tree)
+void avl_rebalance(avl_tree *tree)
 {
     if(*tree != EMPTY_TREE) {
-        avlFixHeight(*tree);
-        if(avlTreeHeightGet((*tree)->left) > avlTreeHeightGet((*tree)->right) + 1) {
+        avl_fix_height(*tree);
+        if(avl_get_height((*tree)->left) > avl_get_height((*tree)->right) + 1) {
              /* imbalanced! */
              /* how to fix it? */
              /* need to look for taller grandchild of left child */
-             if(avlTreeHeightGet((*tree)->left->left) >
-                avlTreeHeightGet((*tree)->left->right)) {
+             if(avl_get_height((*tree)->left->left) >
+                avl_get_height((*tree)->left->right)) {
                  /* same direction grandchild wins, do single rotation */
-                 avlRotateRight(tree);
+                 avl_rotate_right(tree);
                  /* update heights */
              } else {
                  /* opposite direction grandchild moves up, do double rotation */
-                 avlRotateLeft(&(*tree)->left);
-                 avlRotateRight(tree);
+                 avl_rotate_left(&(*tree)->left);
+                 avl_rotate_right(tree);
              }
-        } else if(avlTreeHeightGet((*tree)->right) > avlTreeHeightGet((*tree)->left) + 1) {
+        } else if(avl_get_height((*tree)->right) > avl_get_height((*tree)->left) + 1) {
             /* imbalanced! */
             /* how to fix it? */
             /* need to look for taller grandchild of right child */
-            if(avlTreeHeightGet((*tree)->right->right) >
-               avlTreeHeightGet((*tree)->right->left)) {
+            if(avl_get_height((*tree)->right->right) >
+               avl_get_height((*tree)->right->left)) {
                 /* same direction grandchild wins, do single rotation */
-                avlRotateLeft(tree);
+                avl_rotate_left(tree);
             } else {
                 /* opposite direction grandchild moves up, do double rotation */
-                avlRotateRight(&(*tree)->right);
-                avlRotateLeft(tree);
+                avl_rotate_right(&(*tree)->right);
+                avl_rotate_left(tree);
             }
         }
         /* update height */
@@ -501,9 +502,9 @@ void avlRebalance(AvlTree *tree)
 }
 
 /*******************************************************************************
-* avlInsert - insert a node in the tree
+* avl_insert - insert a node in the tree
 *
-* This routine inserts a new node in an AVL tree.
+* This function inserts a new node in an AVL tree.
 * If needed it automatically rebalances the tree, this could replace root.
 *
 * PARAMETERS:
@@ -516,7 +517,7 @@ void avlRebalance(AvlTree *tree)
 *          -1 if there is a generic error
 *          -2 if a node with the key exists
 */
-int avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare)
+int avl_insert(avl_tree *tree, avl_node* node, void* key, avl_compare compare)
 {
     int rc = 0;
 
@@ -536,22 +537,22 @@ int avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare)
         if(!rc) {
             return (-2);  /* duplicated key error */
         } else if (rc < 0){
-            rc = avlInsert(&(*tree)->right, node, key, compare);
+            rc = avl_insert(&(*tree)->right, node, key, compare);
         } else {
-            rc = avlInsert(&(*tree)->left, node, key, compare);
+            rc = avl_insert(&(*tree)->left, node, key, compare);
         }
 
         if (!rc)
-            avlRebalance(tree);
+            avl_rebalance(tree);
     }
 
     return (rc);
 }
 
 /*******************************************************************************
-* avlFindMin - find a node with lowest key in the tree
+* avl_find_min - find a node with lowest key in the tree
 *
-* This routine finds the node with lowest key in the tree  and returns the
+* This function finds the node with lowest key in the tree  and returns the
 * pointer to the pointer to the node. Actually returns the pointer to the
 * 'left' field of the parent node.
 *
@@ -561,9 +562,9 @@ int avlInsert(AvlTree *tree, AvlNode* node, void* key, avlCompare compare)
 * RETURNS: the pointer to the pointer the node with lowest key in tree
 *          (the root if left subtree is empty)
 */
-static AvlNode** avlFindMin(AvlTree *tree)
+static avl_node** avl_find_min(avl_tree *tree)
 {
-    AvlNode** pNode = tree;
+    avl_node** pNode = tree;
 
     assert(tree != EMPTY_TREE);
     assert((*tree) != EMPTY_TREE);
@@ -576,9 +577,9 @@ static AvlNode** avlFindMin(AvlTree *tree)
 }
 
 /*******************************************************************************
-* avlRebalanceUpToSucccessor - recursively re-balance the tree
+* avl_rebalance_up_to_succcessor - recursively re-balance the tree
 *
-* This routine re-balance the tree up to the successor of the root node.
+* This function re-balance the tree up to the successor of the root node.
 * The successor is always the leftmost node of the right branch
 *
 * PARAMETERS:
@@ -587,18 +588,18 @@ static AvlNode** avlFindMin(AvlTree *tree)
 * RETURNS: none
 */
 static
-void avlRebalanceUpToSucccessor(AvlTree *tree)
+void avl_rebalance_up_to_succcessor(avl_tree *tree)
 {
     if((tree != EMPTY_TREE) && ((*tree) != EMPTY_TREE)) {
-        avlRebalanceUpToSucccessor(&((*tree)->left));
-        avlRebalance(tree);
+        avl_rebalance_up_to_succcessor(&((*tree)->left));
+        avl_rebalance(tree);
     }
 }
 
 /*******************************************************************************
-* avlDelete - delete a node from the tree
+* avl_delete - delete a node from the tree
 *
-* This routine removes an existing node in an AVL tree on key basis.
+* This function removes an existing node in an AVL tree on key basis.
 * If needed it automatically rebalances the tree, this could replace root.
 *
 * The caller has in charge the de-allocation of the removed node.
@@ -611,9 +612,9 @@ void avlRebalanceUpToSucccessor(AvlTree *tree)
 * RETURNS: the pointer to the removed node (the caller must delete/free the node)
 *          NULL if the node does not exists
 */
-AvlNode* avlDelete(AvlTree *tree, void* key, avlCompare compare)
+avl_node* avl_delete(avl_tree *tree, void* key, avl_compare compare)
 {
-    AvlNode* pDelete = NULL;
+    avl_node* pDelete = NULL;
 
     if((tree == EMPTY_TREE) || (*tree == EMPTY_TREE) || !key || !compare) {
         return (NULL);
@@ -625,8 +626,8 @@ AvlNode* avlDelete(AvlTree *tree, void* key, avlCompare compare)
             if((*tree)->right != EMPTY_TREE) {
 
                 /* Find the successor: min value in right subtree */
-                AvlNode** ppNode = avlFindMin (&(*tree)->right);
-                AvlNode* pReplace = (*ppNode);
+                avl_node** ppNode = avl_find_min (&(*tree)->right);
+                avl_node* pReplace = (*ppNode);
                 pDelete = (*tree);
 
                 /* Replace node with successor */
@@ -637,7 +638,7 @@ AvlNode* avlDelete(AvlTree *tree, void* key, avlCompare compare)
                 *tree = pReplace;
 
                 /* re-balance tree up to the successor */
-                avlRebalanceUpToSucccessor (&((*tree)->right));
+                avl_rebalance_up_to_succcessor (&((*tree)->right));
 
             } else {
                 /* splice out root */
@@ -645,22 +646,22 @@ AvlNode* avlDelete(AvlTree *tree, void* key, avlCompare compare)
                 *tree = (*tree)->left;
             }
         } else if (rc < 0) {
-            pDelete = avlDelete(&(*tree)->right, key, compare);
+            pDelete = avl_delete(&(*tree)->right, key, compare);
         } else {
-            pDelete = avlDelete(&(*tree)->left, key, compare);
+            pDelete = avl_delete(&(*tree)->left, key, compare);
         }
     }
 
     /* re-balance the tree */
-    avlRebalance(tree);
+    avl_rebalance(tree);
 
     return (pDelete);
 }
 
 /*******************************************************************************
-* avlPrintLeadingString - print leading strings of the graph
+* avl_print_leading_string - print leading strings of the graph
 *
-* This routine prints leading strings up to the current nested level of the graph
+* This function prints leading strings up to the current nested level of the graph
 *
 * PARAMETERS:
 *   trunk:   pointer to the list of string to print
@@ -674,18 +675,18 @@ struct leading_list {
 };
 
 static
-void avlPrintLeadingString (const llist *p)
+void avl_print_leading_string (const llist *p)
 {
     if (p) {
-        avlPrintLeadingString(p->prev);
+        avl_print_leading_string(p->prev);
         printf("%s", p->str);
     }
 }
 
 /*******************************************************************************
-* avlPrintRecursive - graphical print of all tree nodes
+* avl_print_recursive - graphical print of all tree nodes
 *
-* This routine recursively prints a graphic of the tree content.
+* This function recursively prints a graphic of the tree content.
 *
 * PARAMETERS:
 *   tree:    pointer to the root node
@@ -697,7 +698,7 @@ void avlPrintLeadingString (const llist *p)
 * RETURNS: none
 */
 static
-void avlPrintRecursive(AvlTree tree, avlCallback print, void* arg, llist * prev, int isLeft)
+void avl_print_recursive(avl_tree tree, avl_callback print, void* arg, llist * prev, int isLeft)
 {
     llist currEntry = { prev, "    " };
     char *prev_str = currEntry.str;
@@ -705,7 +706,7 @@ void avlPrintRecursive(AvlTree tree, avlCallback print, void* arg, llist * prev,
     if (tree == EMPTY_TREE)
         return;
 
-    avlPrintRecursive (tree->right, print, arg, &currEntry, 1);
+    avl_print_recursive (tree->right, print, arg, &currEntry, 1);
 
     if (!prev)
         currEntry.str = "---";
@@ -718,21 +719,21 @@ void avlPrintRecursive(AvlTree tree, avlCallback print, void* arg, llist * prev,
         currEntry.str = "---";
     }
 
-    avlPrintLeadingString (&currEntry);
+    avl_print_leading_string (&currEntry);
     printf ("h=%d ", tree->height);
     print(tree, arg);
 
     if (prev) prev->str = prev_str;
     currEntry.str = "   |";
 
-    avlPrintRecursive (tree->left, print, arg, &currEntry, 0);
+    avl_print_recursive (tree->left, print, arg, &currEntry, 0);
     if (!prev) puts("");
 }
 
 /*******************************************************************************
-* avlPrint - graphical print of all tree nodes
+* avl_print - graphical print of all tree nodes
 *
-* This routine prints a graphic of the tree content.
+* This function prints a graphic of the tree content.
 * For the best result, print() should print the node content in a single row.
 *
 * PARAMETERS:
@@ -742,9 +743,9 @@ void avlPrintRecursive(AvlTree tree, avlCallback print, void* arg, llist * prev,
 *
 * RETURNS: none
 */
-void avlPrint(const AvlTree tree, avlCallback print, void* arg)
+void avl_print(const avl_tree tree, avl_callback print, void* arg)
 {
     if ((tree != EMPTY_TREE) && (print != NULL)) {
-        avlPrintRecursive (tree, print, arg, NULL, 0);
+        avl_print_recursive (tree, print, arg, NULL, 0);
     }
 }
