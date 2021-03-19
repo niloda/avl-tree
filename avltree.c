@@ -43,8 +43,8 @@
  *
  * Below are a left rotation at A node, and a right rotation at C node:
  *
- *      A   <--+                         +-->  C
- *       \     |                         |    /
+ *      A  <--+                         +-->  C
+ *       \    |                         |    /
  *        B  -+  -->      B             +-  B    -->     B
  *         \             / \               /            / \
  *          C           A   C             A            A   C
@@ -61,7 +61,7 @@
  *
  * For example, here is a double left rotation:
  *
- *      C                +-->   C
+ *      C                +-->  C
  *     /                 |    /
  *    A  <--+    -->     +-  B      -->      B
  *     \    |               /               / \
